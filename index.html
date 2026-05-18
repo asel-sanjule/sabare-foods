@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>සබරෙ Foods — Campus Dining Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Noto+Sans+Sinhala:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --brand:#E8420A;
+  --brand-light:#FFF0EB;
+  --brand-dim:#c93a08;
+  --bg:#F7F6F3;
+  --surface:#FFFFFF;
+  --surface2:#F2F1EE;
+  --border:#E5E3DE;
+  --text:#1A1917;
+  --text2:#6B6860;
+  --text3:#A09E98;
+  --open-bg:#EAFAF2;
+  --open-text:#1A7A4A;
+  --open-border:#B6E8CE;
+  --closed-bg:#FEECEC;
+  --closed-text:#C0392B;
+  --closed-border:#F5BDBD;
+  --warn-bg:#FFF8E6;
+  --warn-text:#996600;
+  --warn-border:#FFE4A0;
+  --info-bg:#EAF3FF;
+  --info-text:#1A5FA8;
+  --info-border:#B8D8FF;
+  --radius:12px;
+  --radius-sm:8px;
+  --radius-full:99px;
+  --shadow:0 1px 3px rgba(0,0,0,0.07),0 1px 2px rgba(0,0,0,0.04);
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#111110;--surface:#1C1B19;--surface2:#252421;
+    --border:#2E2D2A;--text:#F0EEE8;--text2:#9A9890;--text3:#5A5855;
+    --brand-light:#2A1A12;
+    --open-bg:#0D2A1C;--open-text:#5DD49A;--open-border:#1A4A30;
+    --closed-bg:#2A0D0D;--closed-text:#F07070;--closed-border:#4A1A1A;
+    --warn-bg:#2A2000;--warn-text:#FFCC55;--warn-border:#4A3800;
+    --info-bg:#0D1E33;--info-text:#70AEFF;--info-border:#1A3A5A;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;font-size:16px;line-height:1.5;min-height:100vh;overscroll-behavior:none;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;}
+input{font-family:inherit;}
+img{max-width:100%;}
+
+/* ── Layout ── */
+#app{max-width:480px;margin:0 auto;min-height:100vh;position:relative;background:var(--bg);}
+.screen{display:none;flex-direction:column;min-height:100vh;}
+.screen.active{display:flex;}
+
+/* ── Top nav ── */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 18px 12px;position:sticky;top:0;z-index:100;}
+.topbar-row{display:flex;align-items:center;justify-content:space-between;}
+.brand{display:flex;flex-direction:column;line-height:1.2;}
+.brand-name{font-family:'Noto Sans Sinhala','DM Sans',sans-serif;font-size:20px;font-weight:600;color:var(--brand);}
+.brand-sub{font-size:11px;color:var(--text3);margin-top:1px;}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;border:none;flex-shrink:0;}
+
+/* ── Search ── */
+.search-wrap{position:relative;margin-top:12px;}
+.search-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-full);padding:9px 14px 9px 38px;font-size:14px;color:var(--text);outline:none;transition:border-color 0.15s;}
+.search-input:focus{border-color:var(--brand);}
+.search-input::placeholder{color:var(--text3);}
+.search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none;}
+
+/* ── Filter chips ── */
+.filter-row{display:flex;gap:8px;padding:10px 18px;overflow-x:auto;scrollbar-width:none;background:var(--surface);border-bottom:1px solid var(--border);}
+.filter-row::-webkit-scrollbar{display:none;}
+.chip{padding:6px 14px;border-radius:var(--radius-full);font-size:13px;font-weight:500;border:1px solid var(--border);background:transparent;color:var(--text2);white-space:nowrap;transition:all 0.13s;}
+.chip.active{background:var(--brand);color:#fff;border-color:var(--brand);}
+.chip-open.active{background:var(--open-bg);color:var(--open-text);border-color:var(--open-border);}
+.chip-closed.active{background:var(--closed-bg);color:var(--closed-text);border-color:var(--closed-border);}
+
+/* ── Sort hint ── */
+.sort-hint{padding:8px 18px 0;font-size:12px;color:var(--text3);display:flex;align-items:center;gap:5px;}
+
+/* ── Shop list ── */
+.shop-list{padding:10px 14px 80px;display:flex;flex-direction:column;gap:8px;}
+.empty-state{padding:40px 24px;text-align:center;color:var(--text3);}
+.empty-state svg{margin-bottom:12px;opacity:0.4;}
+
+/* ── Shop card ── */
+.shop-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:13px 14px;cursor:pointer;transition:border-color 0.13s,box-shadow 0.13s;box-shadow:var(--shadow);}
+.shop-card:hover{border-color:var(--brand);box-shadow:0 2px 8px rgba(232,66,10,0.1);}
+.shop-card.stale{background:var(--surface2);border-style:dashed;}
+.card-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.card-name{font-size:15px;font-weight:600;color:var(--text);}
+.card-loc{font-size:12px;color:var(--text2);margin-top:2px;}
+.status-badge{font-size:11px;font-weight:600;padding:4px 10px;border-radius:var(--radius-full);white-space:nowrap;flex-shrink:0;letter-spacing:0.3px;}
+.status-open{background:var(--open-bg);color:var(--open-text);border:1px solid var(--open-border);}
+.status-closed{background:var(--closed-bg);color:var(--closed-text);border:1px solid var(--closed-border);}
+.status-unknown{background:var(--surface2);color:var(--text3);border:1px solid var(--border);}
+.food-row{margin-top:8px;display:flex;gap:5px;flex-wrap:wrap;}
+.food-tag{font-size:11px;padding:3px 9px;border-radius:var(--radius-full);font-weight:500;}
+.food-avail{background:var(--open-bg);color:var(--open-text);}
+.food-out{background:var(--closed-bg);color:var(--closed-text);}
+.food-unknown{background:var(--surface2);color:var(--text3);}
+.card-footer{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.crowd-group{display:flex;flex-direction:column;gap:4px;}
+.crowd-label-row{display:flex;align-items:center;gap:6px;}
+.crowd-badge{font-size:11px;padding:3px 9px;border-radius:var(--radius-full);font-weight:500;}
+.crowd-empty{background:var(--open-bg);color:var(--open-text);}
+.crowd-mod{background:var(--warn-bg);color:var(--warn-text);}
+.crowd-busy{background:var(--closed-bg);color:var(--closed-text);}
+.crowd-unknown{background:var(--surface2);color:var(--text3);}
+.decay-track{width:64px;height:3px;border-radius:2px;background:var(--border);overflow:hidden;}
+.decay-fill{height:100%;border-radius:2px;transition:width 0.3s,background 0.3s;}
+.ts-label{font-size:11px;color:var(--text3);}
+.stale-cta-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.stale-msg{font-size:12px;color:var(--text2);}
+.stale-sub{font-size:11px;color:var(--text3);margin-top:1px;}
+.btn-update-cta{padding:7px 14px;border-radius:var(--radius-full);border:1.5px solid var(--brand);background:transparent;color:var(--brand);font-size:12px;font-weight:600;white-space:nowrap;}
+.card-actions{display:flex;gap:7px;align-items:center;}
+.btn-call{width:28px;height:28px;border-radius:50%;background:var(--brand);border:none;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.btn-call.muted{background:var(--surface2);border:1px solid var(--border);}
+.btn-mini-update{font-size:11px;padding:4px 10px;border-radius:var(--radius-full);border:1px solid var(--border);background:transparent;color:var(--text2);}
+.owner-badge{font-size:10px;padding:2px 7px;border-radius:var(--radius-full);background:var(--info-bg);color:var(--info-text);font-weight:500;}
+
+/* ── Bottom nav ── */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--surface);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:100;}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 16px;cursor:pointer;border:none;background:none;color:var(--text3);}
+.nav-item.active{color:var(--brand);}
+.nav-item span{font-size:10px;font-weight:500;}
+
+/* ── FAB ── */
+.fab{position:fixed;bottom:calc(72px + env(safe-area-inset-bottom));right:calc(50% - 220px);background:var(--brand);color:#fff;border:none;border-radius:var(--radius-full);padding:13px 20px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:0 4px 16px rgba(232,66,10,0.35);z-index:99;cursor:pointer;}
+@media(max-width:480px){.fab{right:16px;}}
+
+/* ── Detail screen ── */
+.detail-topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;}
+.back-btn{background:none;border:none;color:var(--brand);font-size:14px;font-weight:500;display:flex;align-items:center;gap:5px;padding:0;}
+.detail-content{padding:16px 18px 80px;display:flex;flex-direction:column;gap:16px;}
+.detail-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+.detail-name{font-size:22px;font-weight:600;color:var(--text);}
+.detail-sub{font-size:13px;color:var(--text2);margin-top:3px;}
+.detail-meta{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;}
+.detail-update-row{display:flex;align-items:center;justify-content:space-between;}
+.section-label{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:8px;}
+.detail-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);}
+.detail-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border);}
+.detail-row:last-child{border-bottom:none;}
+.detail-row-left{display:flex;align-items:center;gap:12px;}
+.icon-box{width:32px;height:32px;border-radius:var(--radius-sm);background:var(--surface2);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.history-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+.history-item:last-child{border-bottom:none;}
+.history-dot-wrap{display:flex;flex-direction:column;align-items:center;padding-top:4px;}
+.history-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.history-line{width:1px;flex:1;background:var(--border);margin-top:4px;}
+.history-text{font-size:13px;color:var(--text);}
+.history-time{font-size:11px;color:var(--text3);margin-top:2px;}
+.btn-call-detail{padding:8px 18px;border-radius:var(--radius-full);background:var(--brand);color:#fff;border:none;font-size:14px;font-weight:600;}
+
+/* ── Update flow ── */
+.update-topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 18px 10px;position:sticky;top:0;z-index:100;}
+.progress-track{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:8px;}
+.progress-fill{height:100%;background:var(--brand);border-radius:2px;transition:width 0.3s;}
+.step-row{display:flex;align-items:center;justify-content:space-between;}
+.step-label{font-size:12px;color:var(--text3);}
+.update-content{padding:20px 18px 100px;display:flex;flex-direction:column;gap:20px;}
+.step-title{font-size:20px;font-weight:600;color:var(--text);}
+.step-sub{font-size:13px;color:var(--text2);margin-top:4px;}
+.option-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 16px;border-radius:var(--radius);border:1.5px solid var(--border);background:var(--surface);margin-bottom:8px;transition:all 0.13s;cursor:pointer;}
+.option-btn:last-child{margin-bottom:0;}
+.option-btn.sel-open{border-color:var(--open-text);background:var(--open-bg);}
+.option-btn.sel-closed{border-color:var(--closed-text);background:var(--closed-bg);}
+.option-btn.sel-empty{border-color:var(--open-text);background:var(--open-bg);}
+.option-btn.sel-mod{border-color:var(--warn-text);background:var(--warn-bg);}
+.option-btn.sel-busy{border-color:var(--closed-text);background:var(--closed-bg);}
+.option-left{display:flex;align-items:center;gap:12px;}
+.option-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+.option-dot-open{background:var(--open-text);}
+.option-dot-closed{background:var(--closed-text);}
+.option-dot-empty{background:var(--open-text);}
+.option-dot-mod{background:var(--warn-text);}
+.option-dot-busy{background:var(--closed-text);}
+.option-title{font-size:15px;font-weight:500;color:var(--text);}
+.option-desc{font-size:12px;color:var(--text2);margin-top:2px;}
+.check-icon{color:var(--open-text);}
+.check-icon-red{color:var(--closed-text);}
+.food-grid{display:flex;flex-wrap:wrap;gap:8px;}
+.food-toggle-btn{padding:9px 15px;border-radius:var(--radius-full);font-size:13px;font-weight:500;border:1.5px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;transition:all 0.13s;}
+.food-toggle-btn.on{border-color:var(--open-text);background:var(--open-bg);color:var(--open-text);}
+.food-toggle-btn.off{border-color:var(--closed-text);background:var(--closed-bg);color:var(--closed-text);}
+.food-hint{font-size:12px;color:var(--text3);}
+.btn-next{width:100%;padding:14px;border-radius:var(--radius);background:var(--brand);color:#fff;border:none;font-size:15px;font-weight:600;transition:opacity 0.15s;}
+.btn-next:disabled{opacity:0.35;cursor:default;}
+.btn-skip{width:100%;padding:10px;border-radius:var(--radius);background:transparent;border:1px solid var(--border);color:var(--text2);font-size:14px;font-weight:500;}
+
+/* ── Thank you screen ── */
+.thankyou-center{display:flex;flex-direction:column;align-items:center;text-align:center;padding:48px 24px;}
+.check-circle{width:64px;height:64px;border-radius:50%;background:var(--open-bg);display:flex;align-items:center;justify-content:center;margin-bottom:16px;}
+.thankyou-title{font-size:22px;font-weight:600;color:var(--text);margin-bottom:6px;}
+.thankyou-sub{font-size:14px;color:var(--text2);line-height:1.6;max-width:280px;}
+.stats-row{display:flex;gap:10px;margin:20px 0;}
+.stat-box{flex:1;background:var(--surface2);border-radius:var(--radius-sm);padding:12px 14px;text-align:center;}
+.stat-num{font-size:22px;font-weight:600;color:var(--brand);}
+.stat-lbl{font-size:11px;color:var(--text2);margin-top:2px;}
+.expire-note{font-size:12px;color:var(--text3);margin-bottom:20px;}
+.btn-back-home{padding:13px 28px;border-radius:var(--radius);background:var(--brand);color:#fff;border:none;font-size:15px;font-weight:600;}
+
+/* ── Owner dashboard ── */
+.owner-content{padding:16px 18px 80px;display:flex;flex-direction:column;gap:14px;}
+.hero-toggle-card{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);}
+.hero-toggle-card.is-open{border-color:var(--open-border);}
+.hero-toggle-card.is-closed{border-color:var(--closed-border);}
+.hero-row{display:flex;justify-content:space-between;align-items:center;}
+.hero-status-label{font-size:13px;color:var(--text2);margin-bottom:4px;}
+.hero-status-val{font-size:24px;font-weight:600;}
+.is-open .hero-status-val{color:var(--open-text);}
+.is-closed .hero-status-val{color:var(--closed-text);}
+.toggle-switch{width:52px;height:28px;border-radius:14px;border:none;cursor:pointer;position:relative;transition:background 0.2s;flex-shrink:0;}
+.toggle-switch.on{background:var(--brand);}
+.toggle-switch.off{background:var(--border);}
+.toggle-thumb{width:24px;height:24px;border-radius:50%;background:#fff;position:absolute;top:2px;transition:left 0.2s;box-shadow:0 1px 4px rgba(0,0,0,0.2);}
+.toggle-switch.on .toggle-thumb{left:26px;}
+.toggle-switch.off .toggle-thumb{left:2px;}
+.hero-sub{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--text2);}
+.online-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.owner-menu-item{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;}
+.owner-menu-item:last-child{border-bottom:none;}
+.owner-menu-left{display:flex;align-items:center;gap:12px;}
+.info-note{background:var(--info-bg);border-radius:var(--radius-sm);padding:11px 14px;display:flex;gap:10px;align-items:flex-start;font-size:12px;color:var(--info-text);line-height:1.55;}
+.warn-note{background:var(--warn-bg);border-radius:var(--radius-sm);padding:11px 14px;display:flex;gap:10px;align-items:flex-start;font-size:12px;color:var(--warn-text);line-height:1.55;}
+.crowd-btns{display:flex;gap:7px;}
+.crowd-btn-owner{flex:1;padding:9px 0;border-radius:var(--radius-sm);font-size:13px;font-weight:500;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;transition:all 0.13s;text-align:center;}
+.crowd-btn-owner.sel-e{background:var(--open-bg);color:var(--open-text);border-color:var(--open-border);}
+.crowd-btn-owner.sel-m{background:var(--warn-bg);color:var(--warn-text);border-color:var(--warn-border);}
+.crowd-btn-owner.sel-b{background:var(--closed-bg);color:var(--closed-text);border-color:var(--closed-border);}
+
+/* ── Food editor ── */
+.food-edit-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);transition:background 0.12s;}
+.food-edit-row:last-child{border-bottom:none;}
+.food-edit-row:hover{background:var(--surface2);}
+.food-avail-toggle{display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;}
+.food-name-edit{font-size:14px;color:var(--text);flex:1;}
+.food-cycle-pill{font-size:11px;padding:4px 10px;border-radius:var(--radius-full);font-weight:500;cursor:pointer;border:none;white-space:nowrap;}
+.fcp-avail{background:var(--open-bg);color:var(--open-text);}
+.fcp-out{background:var(--closed-bg);color:var(--closed-text);}
+.fcp-unknown{background:var(--surface2);color:var(--text3);}
+.food-delete-btn{width:28px;height:28px;border-radius:50%;background:transparent;border:1px solid var(--closed-border);color:var(--closed-text);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;opacity:0;transition:opacity 0.15s;}
+.food-edit-row:hover .food-delete-btn,.food-edit-row:focus-within .food-delete-btn{opacity:1;}
+.food-add-row{display:flex;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--border);background:var(--surface2);}
+.food-add-input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 11px;font-size:13px;color:var(--text);outline:none;font-family:inherit;}
+.food-add-input:focus{border-color:var(--brand);}
+.food-add-input::placeholder{color:var(--text3);}
+.food-add-btn{padding:8px 14px;border-radius:var(--radius-sm);background:var(--brand);color:#fff;border:none;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.food-add-btn:active{opacity:0.85;}
+.food-edit-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.btn-edit-food{font-size:12px;padding:4px 11px;border-radius:var(--radius-full);border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;transition:all 0.13s;}
+.btn-edit-food.active{background:var(--brand);color:#fff;border-color:var(--brand);}
+.food-edit-hint{font-size:11px;color:var(--text3);padding:6px 14px 4px;font-style:italic;}
+
+/* ── Leaderboard ── */
+.lb-podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;padding:24px 18px 8px;}
+.lb-podium-item{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;}
+.lb-avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;color:#fff;flex-shrink:0;}
+.lb-podium-name{font-size:12px;font-weight:500;color:var(--text);text-align:center;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lb-podium-count{font-size:11px;color:var(--text3);}
+.lb-podium-bar{width:100%;border-radius:6px 6px 0 0;display:flex;align-items:flex-end;justify-content:center;padding-top:10px;}
+.lb-rank-1 .lb-podium-bar{background:linear-gradient(180deg,#FFF0C0 0%,#FFD700 100%);min-height:90px;}
+.lb-rank-2 .lb-podium-bar{background:linear-gradient(180deg,#F0F0F0 0%,#C0C0C0 100%);min-height:64px;}
+.lb-rank-3 .lb-podium-bar{background:linear-gradient(180deg,#FFE8D8 0%,#CD7F32 100%);min-height:44px;}
+.lb-crown{font-size:20px;margin-bottom:4px;}
+.lb-list{padding:0 18px 80px;display:flex;flex-direction:column;gap:1px;}
+.lb-row{display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--surface);border-radius:var(--radius-sm);margin-bottom:6px;box-shadow:var(--shadow);}
+.lb-row.is-me{border:1.5px solid var(--brand);background:var(--brand-light);}
+.lb-rank-num{font-size:13px;font-weight:600;color:var(--text3);width:22px;text-align:center;flex-shrink:0;}
+.lb-row-name{flex:1;font-size:14px;font-weight:500;color:var(--text);}
+.lb-row-sub{font-size:11px;color:var(--text3);margin-top:1px;}
+.lb-row-count{font-size:14px;font-weight:600;color:var(--brand);}
+.lb-row-unit{font-size:11px;color:var(--text3);margin-top:1px;text-align:right;}
+.lb-period-row{display:flex;gap:6px;padding:10px 18px 4px;overflow-x:auto;scrollbar-width:none;}
+.lb-period-row::-webkit-scrollbar{display:none;}
+.lb-period-btn{padding:5px 14px;border-radius:var(--radius-full);font-size:12px;font-weight:500;border:1px solid var(--border);background:transparent;color:var(--text2);white-space:nowrap;cursor:pointer;transition:all 0.13s;}
+.lb-period-btn.active{background:var(--brand);color:#fff;border-color:var(--brand);}
+.lb-me-banner{margin:10px 18px 4px;background:var(--brand-light);border:1px solid var(--brand);border-radius:var(--radius-sm);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;}
+.lb-me-banner-left{font-size:13px;color:var(--brand);font-weight:500;}
+.lb-me-banner-rank{font-size:22px;font-weight:600;color:var(--brand);}
+
+/* ── Admin panel ── */
+.admin-section{margin-bottom:20px;}
+.admin-section-title{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:10px;}
+.admin-shop-row{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:13px 14px;margin-bottom:8px;box-shadow:var(--shadow);}
+.admin-shop-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.admin-shop-name{font-size:15px;font-weight:600;color:var(--text);}
+.admin-shop-type{font-size:12px;color:var(--text3);margin-top:2px;}
+.admin-actions{display:flex;gap:6px;flex-shrink:0;}
+.btn-admin-edit{padding:5px 12px;border-radius:var(--radius-full);border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;}
+.btn-admin-del{padding:5px 12px;border-radius:var(--radius-full);border:1px solid var(--closed-border);background:transparent;color:var(--closed-text);font-size:12px;cursor:pointer;}
+.btn-admin-add{width:100%;padding:13px;border-radius:var(--radius);background:var(--brand);color:#fff;border:none;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;}
+.admin-form{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:var(--shadow);}
+.admin-form-title{font-size:15px;font-weight:600;margin-bottom:14px;color:var(--text);}
+.form-row{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;}
+.form-label{font-size:12px;color:var(--text2);font-weight:500;}
+.form-field{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:14px;color:var(--text);outline:none;font-family:inherit;width:100%;}
+.form-field:focus{border-color:var(--brand);}
+.form-field::placeholder{color:var(--text3);}
+.form-actions{display:flex;gap:8px;margin-top:4px;}
+.btn-form-save{flex:1;padding:11px;border-radius:var(--radius-sm);background:var(--brand);color:#fff;border:none;font-size:14px;font-weight:600;cursor:pointer;}
+.btn-form-cancel{padding:11px 16px;border-radius:var(--radius-sm);background:transparent;border:1px solid var(--border);color:var(--text2);font-size:14px;cursor:pointer;}
+.owner-account-row{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);}
+.owner-acc-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff;flex-shrink:0;}
+.owner-acc-info{flex:1;min-width:0;}
+.owner-acc-name{font-size:14px;font-weight:600;color:var(--text);}
+.owner-acc-detail{font-size:12px;color:var(--text3);margin-top:1px;}
+.badge-owner{font-size:10px;padding:2px 8px;border-radius:var(--radius-full);background:var(--info-bg);color:var(--info-text);font-weight:600;}
+.admin-empty{text-align:center;padding:32px 20px;color:var(--text3);font-size:14px;}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);font-size:13px;font-weight:500;padding:10px 20px;border-radius:var(--radius-full);white-space:nowrap;opacity:0;transition:opacity 0.2s;pointer-events:none;z-index:999;}
+.toast.show{opacity:1;}
+
+/* ── Login modal ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:flex;align-items:flex-end;justify-content:center;}
+.modal-sheet{background:var(--surface);border-radius:20px 20px 0 0;padding:24px 24px calc(24px + env(safe-area-inset-bottom));width:100%;max-width:480px;}
+.modal-handle{width:36px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 20px;}
+.modal-title{font-size:18px;font-weight:600;margin-bottom:6px;}
+.modal-sub{font-size:14px;color:var(--text2);margin-bottom:20px;}
+.form-input{width:100%;padding:12px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--surface2);color:var(--text);font-size:15px;outline:none;margin-bottom:10px;font-family:inherit;}
+.form-input:focus{border-color:var(--brand);}
+.btn-primary{width:100%;padding:14px;border-radius:var(--radius);background:var(--brand);color:#fff;border:none;font-size:15px;font-weight:600;margin-bottom:8px;cursor:pointer;}
+.btn-secondary{width:100%;padding:14px;border-radius:var(--radius);background:transparent;border:1.5px solid var(--border);color:var(--text);font-size:15px;font-weight:500;cursor:pointer;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ════════════════════════════════════
+     SCREEN: SHOP LIST
+════════════════════════════════════ -->
+<div id="screen-list" class="screen active">
+  <div class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <span class="brand-name">සබරෙ Foods</span>
+        <span class="brand-sub">Campus Dining Hub</span>
+      </div>
+      <button class="avatar" id="avatar-btn" onclick="showLoginOrOwner()">A</button>
+    </div>
+    <div class="search-wrap">
+      <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.4"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <input class="search-input" id="search-input" type="search" placeholder="Search shops or locations…" oninput="renderList()"/>
+    </div>
+  </div>
+  <div class="filter-row" id="filter-row">
+    <button class="chip active" data-filter="all" onclick="setFilter('all')">All Shops</button>
+    <button class="chip chip-open" data-filter="open" onclick="setFilter('open')">Open Now</button>
+    <button class="chip chip-closed" data-filter="closed" onclick="setFilter('closed')">Closed</button>
+  </div>
+  <div class="sort-hint">
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 2.5h10M3 6h6M5 9.5h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    Sorted by latest update
+  </div>
+  <div class="shop-list" id="shop-list"></div>
+  <button class="fab" onclick="openUpdatePicker()">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    Update a shop
+  </button>
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="goHome()">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1z" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M7 18v-6h6v6" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" onclick="goHome()">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span>Shops</span>
+    </button>
+    <button class="nav-item" onclick="showLeaderboard()">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 17V9l7-6 7 6v8" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><rect x="7" y="12" width="6" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span>Board</span>
+    </button>
+    <button class="nav-item" onclick="showAbout()">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5M10 6.5v.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>About</span>
+    </button>
+    <button class="nav-item" id="owner-nav-btn" onclick="showLoginOrOwner()" style="display:none;">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="14" width="16" height="4" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M6 10h8M10 6v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>My Shop</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ════════════════════════════════════
+     SCREEN: SHOP DETAIL
+════════════════════════════════════ -->
+<div id="screen-detail" class="screen">
+  <div class="detail-topbar">
+    <button class="back-btn" onclick="goBack()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Shops
+    </button>
+  </div>
+  <div class="detail-content" id="detail-content"></div>
+  <nav class="bottom-nav">
+    <button class="nav-item" onclick="goHome()">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1z" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M7 18v-6h6v6" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="nav-item active">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span>Shops</span>
+    </button>
+    <button class="nav-item" onclick="showAbout()">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5M10 6.5v.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>About</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ════════════════════════════════════
+     SCREEN: UPDATE FLOW
+════════════════════════════════════ -->
+<div id="screen-update" class="screen">
+  <div class="update-topbar">
+    <div class="progress-track"><div class="progress-fill" id="upd-progress" style="width:33%"></div></div>
+    <div class="step-row">
+      <span class="step-label" id="upd-step-label">Step 1 of 3</span>
+      <button class="back-btn" onclick="updateBack()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back
+      </button>
+    </div>
+  </div>
+  <div class="update-content" id="update-content"></div>
+</div>
+
+<!-- ════════════════════════════════════
+     SCREEN: OWNER DASHBOARD
+════════════════════════════════════ -->
+<div id="screen-owner" class="screen">
+  <div class="detail-topbar">
+    <button class="back-btn" onclick="goHome()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Home
+    </button>
+    <span style="font-size:14px;font-weight:600;color:var(--text);margin-left:auto;">My Shop</span>
+    <button onclick="doLogout()" style="font-size:12px;padding:5px 12px;border-radius:var(--radius-full);border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;margin-left:10px;">Sign out</button>
+  </div>
+  <div class="owner-content" id="owner-content"></div>
+  <nav class="bottom-nav">
+    <button class="nav-item" onclick="goHome()">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1z" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M7 18v-6h6v6" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" onclick="goHome()">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span>Shops</span>
+    </button>
+    <button class="nav-item active">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="14" width="16" height="4" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M6 10h8M10 6v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>My Shop</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ════════════════════════════════════
+     SCREEN: ADMIN PANEL
+════════════════════════════════════ -->
+<div id="screen-admin" class="screen">
+  <div class="detail-topbar">
+    <button class="back-btn" onclick="goHome()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Home
+    </button>
+    <span style="font-size:14px;font-weight:600;color:var(--text);margin-left:6px;">Admin Panel</span>
+    <span style="font-size:11px;padding:3px 8px;border-radius:var(--radius-full);background:var(--closed-bg);color:var(--closed-text);font-weight:600;margin-left:auto;">ADMIN</span>
+    <button onclick="doLogout()" style="font-size:12px;padding:5px 12px;border-radius:var(--radius-full);border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;margin-left:8px;">Sign out</button>
+  </div>
+  <!-- admin tab strip -->
+  <div class="filter-row" id="admin-tabs" style="border-bottom:1px solid var(--border);">
+    <button class="chip active" data-tab="shops" onclick="setAdminTab('shops',this)">Shops</button>
+    <button class="chip" data-tab="owners" onclick="setAdminTab('owners',this)">Owner Accounts</button>
+  </div>
+  <div id="admin-content" style="padding:14px 18px 80px;"></div>
+</div>
+
+<!-- ════════════════════════════════════
+     SCREEN: UPDATE PICKER
+════════════════════════════════════ -->
+<div id="screen-picker" class="screen">
+  <div class="detail-topbar">
+    <button class="back-btn" onclick="goHome()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back
+    </button>
+    <span style="font-size:14px;font-weight:600;color:var(--text);margin-left:4px;">Which shop?</span>
+  </div>
+  <div style="padding:16px 18px 80px;">
+    <p style="font-size:14px;color:var(--text2);margin-bottom:14px;">Select a shop to submit an update</p>
+    <div id="picker-list"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     SCREEN: LEADERBOARD
+════════════════════════════════════ -->
+<div id="screen-lb" class="screen">
+  <div class="topbar" style="padding-bottom:10px;">
+    <div class="topbar-row">
+      <div class="brand">
+        <span class="brand-name">Leaderboard</span>
+        <span class="brand-sub">Top contributors this week</span>
+      </div>
+      <button class="avatar" onclick="showLoginOrOwner()">?</button>
+    </div>
+  </div>
+  <div class="lb-period-row">
+    <button class="lb-period-btn active" data-period="week" onclick="setLbPeriod('week',this)">This week</button>
+    <button class="lb-period-btn" data-period="month" onclick="setLbPeriod('month',this)">This month</button>
+    <button class="lb-period-btn" data-period="all" onclick="setLbPeriod('all',this)">All time</button>
+  </div>
+  <div id="lb-me-banner"></div>
+  <div id="lb-podium" class="lb-podium"></div>
+  <div id="lb-list" class="lb-list"></div>
+  <nav class="bottom-nav">
+    <button class="nav-item" onclick="goHome()">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1z" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M7 18v-6h6v6" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" onclick="goHome()">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span>Shops</span>
+    </button>
+    <button class="nav-item active">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 17V9l7-6 7 6v8" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><rect x="7" y="12" width="6" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span>Board</span>
+    </button>
+    <button class="nav-item" onclick="showAbout()">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5M10 6.5v.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>About</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Login Modal -->
+<div id="login-modal" style="display:none;">
+  <div class="modal-overlay" onclick="closeModal(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Sign in</div>
+      <div class="modal-sub" id="login-modal-sub">Sign in to submit updates and help fellow students.</div>
+      <input class="form-input" id="login-username" type="text" placeholder="Username" maxlength="40" onkeydown="if(event.key==='Enter')document.getElementById('login-pass').focus()"/>
+      <input class="form-input" id="login-pass" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()"/>
+      <div id="login-error" style="font-size:13px;color:var(--closed-text);margin-bottom:10px;display:none;"></div>
+      <button class="btn-primary" onclick="doLogin()">Sign in</button>
+      <button class="btn-secondary" onclick="doGuestLogin()" id="login-guest-btn">Continue as guest</button>
+    </div>
+  </div>
+</div>
+
+<!-- Shop form modal (admin: add/edit shop) -->
+<div id="shop-form-modal" style="display:none;">
+  <div class="modal-overlay" onclick="closeShopModal(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()" style="max-height:90vh;overflow-y:auto;">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="shop-form-title">Add shop</div>
+      <div class="form-row"><label class="form-label">Shop name *</label><input class="form-field" id="sf-name" placeholder="e.g. Nethmi Foods" maxlength="60"/></div>
+      <div class="form-row"><label class="form-label">Type / short description *</label><input class="form-field" id="sf-type" placeholder="e.g. Delivery Only, Near hostels" maxlength="60"/></div>
+      <div class="form-row"><label class="form-label">Full location</label><input class="form-field" id="sf-location" placeholder="e.g. Near Sinharaja Boys Hostel" maxlength="80"/></div>
+      <div class="form-row"><label class="form-label">Phone number</label><input class="form-field" id="sf-phone" type="tel" placeholder="e.g. 0712345678" maxlength="15"/></div>
+      <div class="form-row"><label class="form-label">Opening hours</label><input class="form-field" id="sf-hours" placeholder="e.g. 7:00 AM – 9:00 PM" maxlength="40"/></div>
+      <div class="form-row"><label class="form-label">Menu items (comma-separated)</label><input class="form-field" id="sf-menu" placeholder="e.g. Rice + Curry, Kottu, Short Eats"/></div>
+      <input type="hidden" id="sf-edit-id"/>
+      <div class="form-actions">
+        <button class="btn-form-cancel" onclick="closeShopModal()">Cancel</button>
+        <button class="btn-form-save" onclick="saveShopForm()">Save shop</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Owner account form modal -->
+<div id="owner-form-modal" style="display:none;">
+  <div class="modal-overlay" onclick="closeOwnerModal(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="owner-form-title">Create owner account</div>
+      <div class="modal-sub">The owner will use these credentials to sign in and manage their shop.</div>
+      <div class="form-row"><label class="form-label">Owner's name *</label><input class="form-field" id="of-name" placeholder="e.g. Nethmi Perera" maxlength="50"/></div>
+      <div class="form-row"><label class="form-label">Username *</label><input class="form-field" id="of-username" placeholder="e.g. nethmi_foods" maxlength="30"/></div>
+      <div class="form-row"><label class="form-label">Password *</label><input class="form-field" id="of-password" type="password" placeholder="Min 6 characters" maxlength="40"/></div>
+      <div class="form-row">
+        <label class="form-label">Linked shop *</label>
+        <select class="form-field" id="of-shop"></select>
+      </div>
+      <input type="hidden" id="of-edit-username"/>
+      <div id="owner-form-error" style="font-size:13px;color:var(--closed-text);margin-bottom:10px;display:none;"></div>
+      <div class="form-actions">
+        <button class="btn-form-cancel" onclick="closeOwnerModal()">Cancel</button>
+        <button class="btn-form-save" onclick="saveOwnerForm()">Save account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- About Modal -->
+<div id="about-modal" style="display:none;">
+  <div class="modal-overlay" onclick="closeAbout(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-title">About සබරෙ Foods</div>
+      <div style="font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:16px;">
+        A community-powered dining hub for Sabaragamuwa University students. Find out what's open, what's available, and how busy it is — before you head over.<br><br>
+        Open/closed status expires after <strong style="color:var(--text);">30 minutes</strong> to keep information fresh. Crowd reports decay over time to show staleness.<br><br>
+        Built by students, for students. 100% free.
+      </div>
+      <div style="background:var(--brand-light);border-radius:var(--radius-sm);padding:12px 14px;font-size:13px;color:var(--brand);margin-bottom:16px;">
+        Want to register your food shop? Contact us at <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="c9baa8aba8bbacafa6a6adba89aea4a8a0a5e7aaa6a4">[email&#160;protected]</a>
+      </div>
+      <button class="btn-secondary" onclick="closeAbout()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Shop picker modal for update -->
+<div id="update-picker-modal" style="display:none;">
+  <div class="modal-overlay" onclick="closePickerModal(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()" style="max-height:80vh;overflow-y:auto;">
+      <div class="modal-handle"></div>
+      <div class="modal-title" style="margin-bottom:12px;">Which shop?</div>
+      <div id="picker-modal-list"></div>
+    </div>
+  </div>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ══════════════════════════════════════
+// SUPABASE CONFIG
+// ══════════════════════════════════════
+const SB_URL = 'https://jafcknvcuyphpyybcakp.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImphZmNrbnZjdXlwaHB5eWJjYWtwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxMTMyMTMsImV4cCI6MjA4OTY4OTIxM30.KoJydMiE2pV1v5tfjSMivhAvHqenMz4OBPvLSm0EuU4';
+const SB_HEADERS = { 'apikey': SB_KEY, 'Authorization': 'Bearer '+SB_KEY, 'Content-Type': 'application/json' };
+let sbOnline = true; // tracks whether Supabase is reachable
+
+async function sbGet(table, params=''){
+  const r = await fetch(`${SB_URL}/rest/v1/${table}?${params}`, { headers: SB_HEADERS });
+  if(!r.ok){ const txt=await r.text(); throw new Error(`${r.status}: ${txt}`); }
+  return r.json();
+}
+async function sbUpsert(table, data){
+  if(!sbOnline) return;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/${table}`, {
+      method:'POST',
+      headers:{...SB_HEADERS, 'Prefer':'resolution=merge-duplicates,return=minimal'},
+      body: JSON.stringify(Array.isArray(data)?data:[data])
+    });
+    if(!r.ok) console.warn('sbUpsert failed:', r.status, await r.text());
+  } catch(e){ console.warn('sbUpsert network error:', e.message); }
+}
+async function sbDelete(table, col, val){
+  const r = await fetch(`${SB_URL}/rest/v1/${table}?${col}=eq.${encodeURIComponent(val)}`, {
+    method:'DELETE', headers: SB_HEADERS
+  });
+  if(!r.ok) throw new Error(await r.text());
+}
+
+// ── Mappers: DB (snake_case) ↔ JS (camelCase) ──
+function shopFromDb(r){ return { id:r.id, name:r.name, type:r.type, location:r.location, phone:r.phone, hours:r.hours||'', food:r.food||[], status:r.status||'unknown', statusAt:r.status_at, statusBy:r.status_by, statusOwner:!!r.status_owner, crowd:r.crowd, crowdAt:r.crowd_at, crowdBy:r.crowd_by, history:r.history||[] }; }
+function shopToDb(s){ return { id:s.id, name:s.name, type:s.type, location:s.location, phone:s.phone||null, hours:s.hours||'', food:s.food, status:s.status||'unknown', status_at:s.statusAt||null, status_by:s.statusBy||null, status_owner:!!s.statusOwner, crowd:s.crowd||null, crowd_at:s.crowdAt||null, crowd_by:s.crowdBy||null, history:s.history }; }
+function accFromDb(r){ return { username:r.username, name:r.name, passwordHash:r.password_hash, role:r.role||'owner', shopId:r.shop_id }; }
+function accToDb(a){ return { username:a.username, name:a.name, password_hash:a.passwordHash, role:a.role||'owner', shop_id:a.shopId||null }; }
+function lbFromDb(r){ return { name:r.name, count:r.count||0, weekCount:r.week_count||0, monthCount:r.month_count||0, lastAt:r.last_at||0 }; }
+
+// ══════════════════════════════════════
+// IN-MEMORY CACHE (updated by Supabase)
+// ══════════════════════════════════════
+const DEFAULT_SHOPS=[
+  {id:'dayashanthi',name:'Dayashanthi',type:'Near Dayashanthi Hostel',location:'Near Dayashanthi Hostel',phone:null,hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'uni_delivery',name:'UNI Delivery Service',type:'Delivery Only (Dinner)',location:'Call the number provided for delivery services.',phone:'0727323016',hours:'Dinner only',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'jnp_juice',name:'JNP Juice Bar',type:'Infront of Coop City',location:'Infront of Coop City',phone:null,hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'nishmi',name:'Nishmi Canteen',type:'Sinharaja Boys Hostel',location:'Located within Sinharaja Boys Hostel',phone:null,hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'wate_kade',name:'Wate Kade',type:'Near Sinharaja Hostels',location:'Near Sinharaja Hostels',phone:'0711755066',hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'nethmi',name:'Nethmi Foods',type:'Delivery Only',location:'Delivery Only',phone:'0760442811',hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'allapu',name:'Allapu Wate Kade',type:'Near Sinharaja Hostels',location:'Near Sinharaja Hostels',phone:'0701670903',hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'matta',name:'Matta Canteen',type:'Near University Playground',location:'Near University Playground',phone:null,hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'kesel_kole',name:'Kesel Kole',type:'Delivery Only (Dinner)',location:'Delivery Only (Dinner)',phone:'0760861511',hours:'Dinner only',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'welfare',name:'Welfare Shop',type:'Near Medical Center',location:'Near Medical Center',phone:null,hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'ileesha',name:'Hotel Ileesha',type:'Near Mahagedara',location:'Near Mahagedara',phone:'0776624847',hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'gedara_rasata',name:'Gedara Rasata Katata Sarata',type:'Near Mahagedara',location:'Near Mahagedara',phone:'0701114641',hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'uvindu',name:'Uvindu Food Cabin',type:'Near University Main Gate',location:'Near University Main Gate',phone:'0763107307',hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'sithumina',name:'Sithumina Foods',type:'Near Ayurveda Junction',location:'Near Ayurveda Junction',phone:null,hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'dotcom',name:'Dot Com',type:'Near Ayurveda Junction',location:'Near Ayurveda Junction',phone:null,hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'eat_art',name:'Eat Art',type:'Near University Main Gate',location:'Near University Main Gate',phone:null,hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'walawa',name:'Walawa Canteen',type:'Walawa Girls Hostels',location:'Located within Walawa Girls Hostels',phone:null,hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'lumora',name:'Lumora Flora and Cafe',type:'Near Karagasthalawa School',location:'Near Karagasthalawa School',phone:'0740201900',hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'kanthi',name:'Kanthi Foods',type:'Delivery Only (Breakfast)',location:'Delivery Only (Breakfast)',phone:'0717582259',hours:'Breakfast only',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'mohan',name:'Mohan Bakery',type:'Near Ayurveda Junction',location:'Near Ayurveda Junction',phone:'0702933330',hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'hela_bojun',name:'Hela Bojun Hala',type:'Near Matta Ground',location:'Near Matta Ground',phone:null,hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'tikira',name:'Tikira',type:'Near Sinharaja Hostel Gate',location:'Near Sinharaja Hostel Gate',phone:null,hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'shan',name:'Shan Food Cabin',type:'Near Mahaweli Hostels',location:'Near Mahaweli Hostels',phone:'0756208680',hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'roti_kade',name:'Roti Kade',type:'Near Ayurveda Junction',location:'Near Ayurveda Junction',phone:null,hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'baamini',name:'Baamini Foods',type:'Near Y Junction',location:'Near Y Junction',phone:null,hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'samanala',name:'Samanala Lodge Foods',type:'Near Agri Faculty',location:'Near Agri Faculty',phone:'0728262000',hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'raafath',name:'Raafath Tea Shop',type:'Near Ayurveda Junction',location:'Near Ayurveda Junction',phone:null,hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]},
+  {id:'surasa',name:'Surasa',type:'Near Agri Faculty',location:'Near Agri Faculty',phone:null,hours:'',food:[{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}],status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]}
+];
+
+let shops = [];
+let accounts = [];
+let lbData = {};
+let currentFilter = 'all';
+let currentUser = null;
+let updateState = { shopId:null, step:1, status:null, food:{}, crowd:null };
+
+// ── Shop persistence ──
+function saveShops(updatedShops){
+  shops = updatedShops;
+  try{ localStorage.setItem('sf_shops', JSON.stringify(shops)); }catch(e){}
+  sbUpsert('shops', shops.map(shopToDb)).catch(e=>console.warn('saveShops:', e));
+}
+function saveOneShop(shop){
+  const idx = shops.findIndex(s=>s.id===shop.id);
+  if(idx>-1) shops[idx]=shop; else shops.push(shop);
+  try{ localStorage.setItem('sf_shops', JSON.stringify(shops)); }catch(e){}
+  sbUpsert('shops', shopToDb(shop)).catch(e=>console.warn('saveOneShop:', e));
+}
+async function deleteShopRemote(shopId){
+  shops = shops.filter(s=>s.id!==shopId);
+  await sbDelete('shops','id',shopId);
+}
+
+// ── Account persistence ──
+function loadAccounts(){ return accounts; }
+function saveAccounts(newAccounts){
+  accounts = newAccounts;
+  try{ localStorage.setItem('sf_accounts', JSON.stringify(accounts)); }catch(e){}
+  if(accounts.length) sbUpsert('accounts', accounts.map(accToDb)).catch(e=>console.warn('saveAccounts:', e));
+}
+async function deleteAccountRemote(username){
+  accounts = accounts.filter(a=>a.username!==username);
+  await sbDelete('accounts','username',username);
+}
+
+// ── Leaderboard persistence ──
+function loadLbData(){ return lbData; }
+function saveLbData(d){
+  lbData = d;
+  const rows = Object.entries(d).map(([name,v])=>({ name, count:v.count||0, week_count:v.weekCount||0, month_count:v.monthCount||0, last_at:v.lastAt||0 }));
+  if(rows.length) sbUpsert('contributions', rows).catch(e=>console.error('saveLbData:', e));
+}
+
+// ── Session (stays in localStorage — it's device-specific) ──
+function loadSession(){ try{ const u=localStorage.getItem('sf_user'); return u?JSON.parse(u):null; }catch(e){return null;} }
+function saveSession(u){ try{localStorage.setItem('sf_user',JSON.stringify(u));}catch(e){} }
+function clearSession(){ try{localStorage.removeItem('sf_user');}catch(e){} }
+
+// ══════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════
+const ADMIN_USER = 'admin';
+const ADMIN_PASS = 'sabare@admin2025';
+
+function simpleHash(s){
+  let h=5381;
+  for(let i=0;i<s.length;i++) h=((h<<5)+h)+s.charCodeAt(i);
+  return (h>>>0).toString(36);
+}
+
+function applyUserUI(){
+  const ab = document.getElementById('avatar-btn');
+  if(!currentUser){
+    if(ab){ ab.textContent='?'; ab.style.background='var(--surface2)'; ab.style.color='var(--text3)'; ab.style.border='1px solid var(--border)'; }
+    return;
+  }
+  // Migrate old session format (no role field)
+  if(!currentUser.role){
+    currentUser.role = currentUser.isOwner ? 'owner' : 'guest';
+    saveSession(currentUser);
+  }
+  if(ab){
+    ab.textContent = currentUser.name.charAt(0).toUpperCase();
+    if(currentUser.role==='guest'){
+      ab.style.background='var(--surface2)';
+      ab.style.color='var(--text2)';
+      ab.style.border='1.5px dashed var(--border)';
+      ab.title='Guest — tap to sign in or sign out';
+    } else {
+      ab.style.background='var(--brand)';
+      ab.style.color='#fff';
+      ab.style.border='none';
+      ab.title=currentUser.name;
+    }
+  }
+  const onb = document.getElementById('owner-nav-btn');
+  if(onb) onb.style.display = (currentUser.role==='owner'||currentUser.role==='admin')?'flex':'none';
+}
+
+function showLoginOrOwner(){
+  if(!currentUser){ showLoginModal(); return; }
+  if(currentUser.role==='admin'){ showAdmin(); return; }
+  if(currentUser.role==='owner'){ showOwnerDash(); return; }
+  // Guest — show sign out options
+  showGuestMenu();
+}
+
+function showGuestMenu(){
+  const existing = document.getElementById('guest-menu-modal');
+  if(existing) existing.remove();
+  const modal = document.createElement('div');
+  modal.id = 'guest-menu-modal';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0.5);';
+  modal.innerHTML = `
+    <div onclick="event.stopPropagation()" style="background:var(--surface);border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:480px;">
+      <div style="width:36px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 18px;"></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+        <div style="width:44px;height:44px;border-radius:50%;background:var(--surface2);border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;color:var(--text2);">${escHtml(currentUser.name.charAt(0).toUpperCase())}</div>
+        <div>
+          <div style="font-size:16px;font-weight:600;color:var(--text);">${escHtml(currentUser.name)}</div>
+          <div style="font-size:12px;color:var(--text3);">Signed in as guest</div>
+        </div>
+      </div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:18px;padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);line-height:1.6;">
+        As a guest you can update shop status and crowd levels. Sign in with an account for full access.
+      </div>
+      <button class="btn-primary" style="margin-bottom:8px;" onclick="closeGuestMenu();showLoginModal();">Sign in with an account</button>
+      <button class="btn-secondary" style="border-color:var(--closed-border);color:var(--closed-text);" onclick="closeGuestMenu();doLogout();">Sign out</button>
+    </div>`;
+  modal.addEventListener('click', closeGuestMenu);
+  document.body.appendChild(modal);
+}
+function closeGuestMenu(){
+  const m = document.getElementById('guest-menu-modal');
+  if(m) m.remove();
+}
+
+// Reset guest button to default when modal closes normally
+function closeModal(e){
+  if(!e||e.target.classList.contains('modal-overlay')){
+    document.getElementById('login-modal').style.display='none';
+    document.getElementById('login-modal-sub').textContent='Sign in to submit updates and help fellow students.';
+    document.getElementById('login-guest-btn').textContent='Continue as guest';
+    document.getElementById('login-guest-btn').onclick = doGuestLogin;
+  }
+}
+
+function showLoginModal(){
+  document.getElementById('login-username').value='';
+  document.getElementById('login-pass').value='';
+  document.getElementById('login-error').style.display='none';
+  document.getElementById('login-modal-sub').textContent='Sign in to submit updates and help fellow students.';
+  document.getElementById('login-guest-btn').textContent='Continue as guest';
+  document.getElementById('login-guest-btn').onclick = doGuestLogin;
+  document.getElementById('login-modal').style.display='block';
+  setTimeout(()=>document.getElementById('login-username').focus(),100);
+}
+function doLogin(){
+  const username = document.getElementById('login-username').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-error');
+  errEl.style.display='none';
+  if(!username||!pass){ errEl.textContent='Enter username and password.'; errEl.style.display='block'; return; }
+
+  // Check admin
+  if(username===ADMIN_USER && pass===ADMIN_PASS){
+    currentUser={name:'Admin',username:ADMIN_USER,role:'admin'};
+    saveSession(currentUser);
+    document.getElementById('login-modal').style.display='none';
+    applyUserUI();
+    showToast('Welcome, Admin!');
+    setTimeout(()=>showAdmin(),300);
+    return;
+  }
+
+  // Check owner accounts
+  const accounts = loadAccounts();
+  const acc = accounts.find(a=>a.username===username && a.passwordHash===simpleHash(pass));
+  if(acc){
+    currentUser={name:acc.name, username:acc.username, role:'owner', shopId:acc.shopId};
+    saveSession(currentUser);
+    document.getElementById('login-modal').style.display='none';
+    applyUserUI();
+    showToast('Welcome, '+acc.name+'!');
+    setTimeout(()=>showOwnerDash(),300);
+    return;
+  }
+
+  errEl.textContent='Incorrect username or password.';
+  errEl.style.display='block';
+}
+
+function doGuestLogin(){
+  const username = document.getElementById('login-username').value.trim()||'Student';
+  currentUser={name:username, username:username.toLowerCase(), role:'guest'};
+  saveSession(currentUser);
+  document.getElementById('login-modal').style.display='none';
+  applyUserUI();
+  showToast('Continuing as '+currentUser.name);
+}
+
+function doLogout(){
+  currentUser=null;
+  clearSession();
+  applyUserUI();
+  goHome();
+  showToast('Signed out');
+}
+
+// ══════════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════════
+function relTime(ts){
+  if(!ts) return 'never';
+  const m = Math.floor((Date.now()-ts)/60000);
+  if(m<1) return 'just now';
+  if(m<60) return m+' min ago';
+  const h = Math.floor(m/60);
+  if(h<24) return h+' hr ago';
+  return Math.floor(h/24)+' days ago';
+}
+function decayInfo(crowd,crowdAt){
+  if(!crowd||!crowdAt) return {pct:0,color:'var(--border)',stale:false,label:'Unknown',cls:'crowd-unknown'};
+  const LABELS = {empty:'Empty',mod:'Moderate',busy:'Packed'};
+  const FRESH_COLORS = {empty:'var(--open-text)',mod:'var(--warn-text)',busy:'var(--closed-text)'};
+  const BADGE_FRESH = {empty:'crowd-empty',mod:'crowd-mod',busy:'crowd-busy'};
+  const mins = (Date.now()-crowdAt)/60000;
+  let pct, color, stale=false, badgeCls;
+  if(mins<15){ pct=100; color=FRESH_COLORS[crowd]; badgeCls=BADGE_FRESH[crowd]; }
+  else if(mins<45){ pct=Math.round((1-(mins-15)/30)*100); color='var(--warn-text)'; badgeCls='crowd-mod'; }
+  else{ pct=0; color='var(--border)'; stale=true; badgeCls='crowd-unknown'; }
+  return {pct,color,stale,label:LABELS[crowd]||(crowd),cls:badgeCls};
+}
+function statusExpired(shop){
+  if(shop.status==='unknown') return false;
+  return (Date.now()-shop.statusAt)>30*60*1000;
+}
+function effectiveStatus(shop){
+  if(statusExpired(shop)) return 'unknown';
+  return shop.status;
+}
+function svgCheck(color='var(--open-text)'){
+  return `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="color:${color}"><path d="M4 9l4 4 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function svgChevron(){
+  return `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="color:var(--text3)"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+// ══════════════════════════════════════
+// ROUTING
+// ══════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goHome(){
+  foodEditMode = false;
+  showScreen('screen-list');
+  renderList();
+}
+function goBack(){
+  foodEditMode = false;
+  showScreen('screen-list');
+  renderList();
+}
+
+// ══════════════════════════════════════
+// SHOP LIST
+// ══════════════════════════════════════
+function setFilter(f){
+  currentFilter=f;
+  document.querySelectorAll('.chip').forEach(c=>{
+    c.classList.toggle('active',c.dataset.filter===f);
+  });
+  renderList();
+}
+
+function renderList(){
+  const q = (document.getElementById('search-input').value||'').toLowerCase();
+  let list = [...shops];
+
+  // Apply filter
+  if(currentFilter==='open') list = list.filter(s=>effectiveStatus(s)==='open');
+  else if(currentFilter==='closed') list = list.filter(s=>effectiveStatus(s)==='closed'||effectiveStatus(s)==='unknown');
+
+  // Apply search
+  if(q) list = list.filter(s=>s.name.toLowerCase().includes(q)||s.location.toLowerCase().includes(q)||s.type.toLowerCase().includes(q));
+
+  // Sort: open first, then by statusAt desc
+  list.sort((a,b)=>{
+    const order = {open:0,closed:1,unknown:2};
+    const oa = order[effectiveStatus(a)]??2, ob = order[effectiveStatus(b)]??2;
+    if(oa!==ob) return oa-ob;
+    return (b.statusAt||0)-(a.statusAt||0);
+  });
+
+  const el = document.getElementById('shop-list');
+  if(!list.length){
+    el.innerHTML='<div class="empty-state"><svg width="40" height="40" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="16" stroke="currentColor" stroke-width="2" opacity="0.3"/><path d="M14 20h12M20 14v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.3"/></svg><p>No shops found</p></div>';
+    return;
+  }
+  el.innerHTML = list.map(s=>renderCard(s)).join('');
+}
+
+function renderCard(shop){
+  const status = effectiveStatus(shop);
+  const stale = status==='unknown' && shop.statusAt && (Date.now()-shop.statusAt)>30*60*1000;
+  const recentlyUpdated = shop.statusAt && (Date.now()-shop.statusAt)<5*60*1000;
+  const isStaleCard = status==='unknown';
+  
+  // Status badge
+  let badgeHtml = '';
+  if(status==='open') badgeHtml=`<span class="status-badge status-open">OPEN</span>`;
+  else if(status==='closed') badgeHtml=`<span class="status-badge status-closed">CLOSED</span>`;
+  else badgeHtml=`<span class="status-badge status-unknown">? Unknown</span>`;
+
+  // Food tags (show up to 4)
+  let foodHtml = '';
+  const knownFood = shop.food.filter(f=>f.available!==null);
+  if(knownFood.length){
+    foodHtml = `<div class="food-row">`+
+      knownFood.slice(0,4).map(f=>`<span class="food-tag ${f.available?'food-avail':'food-out'}">${f.name}</span>`).join('')+
+      (knownFood.length>4?`<span class="food-tag food-unknown">+${knownFood.length-4} more</span>`:'')+
+      `</div>`;
+  }
+
+  // Crowd
+  const decay = decayInfo(shop.crowd,shop.crowdAt);
+  let crowdHtml = '';
+  if(shop.crowd && !isStaleCard){
+    const decayBar = `<div class="decay-track"><div class="decay-fill" style="width:${decay.pct}%;background:${decay.color};"></div></div>`;
+    const staleHint = decay.stale ? `<div style="font-size:11px;color:var(--text3);margin-top:2px;">Likely changed</div>` : '';
+    crowdHtml = `<div class="crowd-group">
+      <div class="crowd-label-row">
+        <span class="crowd-badge ${decay.cls}">${decay.label}</span>
+        ${decayBar}
+        <span class="ts-label">${relTime(shop.crowdAt)}</span>
+      </div>
+      ${staleHint}
+    </div>`;
+  } else if(!isStaleCard){
+    crowdHtml = `<span class="ts-label">${relTime(shop.statusAt)}</span>`;
+  }
+
+  // Actions
+  const callBtn = shop.phone
+    ? `<button class="btn-call" onclick="event.stopPropagation();window.location.href='tel:${shop.phone}'" title="Call shop"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 1.5h2.2l1 2.8-1.5.9a9 9 0 004.1 4.1l.9-1.5 2.8 1v2.2a.5.5 0 01-.5.5A10.5 10.5 0 011.5 2a.5.5 0 01.5-.5z" fill="white"/></svg></button>`
+    : `<button class="btn-call muted" title="No number available" onclick="event.stopPropagation()"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" style="color:var(--text3)"><path d="M2 1.5h2.2l1 2.8-1.5.9a9 9 0 004.1 4.1l.9-1.5 2.8 1v2.2a.5.5 0 01-.5.5A10.5 10.5 0 011.5 2a.5.5 0 01.5-.5z" fill="currentColor"/></svg></button>`;
+  const ownerBadgeHtml = shop.statusOwner ? `<span class="owner-badge">Owner</span>` : '';
+
+  if(isStaleCard){
+    return `<div class="shop-card stale" onclick="openDetail('${shop.id}')">
+      <div class="card-header">
+        <div><div class="card-name" style="color:var(--text2)">${shop.name}</div><div class="card-loc">${shop.type}</div></div>
+        ${badgeHtml}
+      </div>
+      <div class="stale-cta-row" style="margin-top:10px;">
+        <div>
+          <div class="stale-msg">No update in ${relTime(shop.statusAt)}</div>
+          <div class="stale-sub">Be the first to update this shop</div>
+        </div>
+        <button class="btn-update-cta" onclick="event.stopPropagation();startUpdate('${shop.id}')">Update now</button>
+      </div>
+    </div>`;
+  }
+
+  return `<div class="shop-card" onclick="openDetail('${shop.id}')">
+    <div class="card-header">
+      <div><div class="card-name">${shop.name}</div><div class="card-loc">${shop.type}</div></div>
+      ${badgeHtml}
+    </div>
+    ${foodHtml}
+    <div class="card-footer">
+      ${crowdHtml}
+      <div class="card-actions">
+        ${ownerBadgeHtml}
+        <button class="btn-mini-update" onclick="event.stopPropagation();startUpdate('${shop.id}')">Update</button>
+        ${callBtn}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════
+// FOOD EDITOR
+// ══════════════════════════════════════
+let foodEditMode = false;
+let foodEditShopId = null;
+
+function renderFoodRows(shop, editMode){
+  if(!editMode){
+    if(!shop.food.length) return `<div style="padding:14px 14px;font-size:13px;color:var(--text3);">${isAdminOrOwner(shop.id) ? 'No items yet — tap <strong style="color:var(--brand)">Edit</strong> to add menu items.' : 'No menu items listed yet. The shop owner can add items.'}</div>`;
+    return shop.food.map(f=>{
+      let pill = '';
+      if(f.available===true) pill=`<span class="food-tag food-avail">Available</span>`;
+      else if(f.available===false) pill=`<span class="food-tag food-out">Sold out</span>`;
+      else pill=`<span class="food-tag food-unknown">Unknown</span>`;
+      return `<div class="detail-row"><span style="font-size:14px;color:var(--text)">${escHtml(f.name)}</span>${pill}</div>`;
+    }).join('');
+  }
+  // Edit mode — availability cycling available to all logged-in users
+  // Add/delete restricted to admin or owner of this shop
+  const canManage = isAdminOrOwner(shop.id);
+  const rows = shop.food.map((f,i)=>{
+    let pillCls='fcp-unknown', pillLbl='Unknown';
+    if(f.available===true){pillCls='fcp-avail';pillLbl='Available';}
+    else if(f.available===false){pillCls='fcp-out';pillLbl='Sold out';}
+    const deleteBtn = canManage ? `<button class="food-delete-btn" onclick="deleteFoodItem('${shop.id}',${i})" title="Remove item">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>` : '';
+    return `<div class="food-edit-row" id="food-row-${i}">
+      <span class="food-name-edit">${escHtml(f.name)}</span>
+      <button class="food-cycle-pill ${pillCls}" onclick="cycleFoodItem('${shop.id}',${i})">${pillLbl}</button>
+      ${deleteBtn}
+    </div>`;
+  }).join('');
+  const addRow = canManage ? `<div class="food-add-row">
+    <input class="food-add-input" id="food-add-input-${shop.id}" type="text" placeholder="Add item e.g. Hoppers…" maxlength="40"
+      onkeydown="if(event.key==='Enter')addFoodItem('${shop.id}')"/>
+    <button class="food-add-btn" onclick="addFoodItem('${shop.id}')">Add</button>
+  </div>` : '';
+  const hint = `<div class="food-edit-hint">${canManage?'Tap pill to cycle · Use × to remove · Add new items below':'Tap a pill to cycle: Available → Sold out → Unknown'}</div>`;
+  return hint + rows + addRow;
+}
+
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// Returns true if current user can add/delete menu items for a given shop
+function isAdminOrOwner(shopId){
+  if(!currentUser) return false;
+  if(currentUser.role==='admin') return true;
+  if(currentUser.role==='owner' && (!shopId || currentUser.shopId===shopId)) return true;
+  return false;
+}
+
+function toggleFoodEditMode(shopId){
+  if(!currentUser){ showLoginModal(); return; }
+  foodEditShopId = shopId;
+  foodEditMode = !foodEditMode;
+  const shop = shops.find(s=>s.id===shopId);
+  const card = document.getElementById('food-detail-card');
+  const btn = document.getElementById('food-edit-toggle');
+  if(!card||!shop) return;
+  card.innerHTML = renderFoodRows(shop, foodEditMode);
+  if(btn){ btn.textContent = foodEditMode ? 'Done' : 'Edit'; btn.classList.toggle('active', foodEditMode); }
+  if(foodEditMode && isAdminOrOwner(shopId)){
+    setTimeout(()=>{ const inp=document.getElementById('food-add-input-'+shopId); if(inp) inp.focus(); },100);
+  }
+}
+
+function cycleFoodItem(shopId, idx){
+  const shop = shops.find(s=>s.id===shopId);
+  if(!shop||!shop.food[idx]) return;
+  const cur = shop.food[idx].available;
+  if(cur===null||cur===undefined) shop.food[idx].available = true;
+  else if(cur===true) shop.food[idx].available = false;
+  else shop.food[idx].available = null;
+  saveShops(shops);
+  // Re-render just the pill in place
+  const row = document.getElementById('food-row-'+idx);
+  if(row){
+    const v = shop.food[idx].available;
+    const pill = row.querySelector('.food-cycle-pill');
+    if(pill){
+      pill.className = 'food-cycle-pill '+(v===true?'fcp-avail':v===false?'fcp-out':'fcp-unknown');
+      pill.textContent = v===true?'Available':v===false?'Sold out':'Unknown';
+    }
+  }
+}
+
+function deleteFoodItem(shopId, idx){
+  if(!isAdminOrOwner(shopId)){ showToast('Only admin or shop owner can remove items'); return; }
+  const shop = shops.find(s=>s.id===shopId);
+  if(!shop) return;
+  const name = shop.food[idx]?.name||'Item';
+  shop.food.splice(idx,1);
+  saveShops(shops);
+  // Log to history
+  const by = currentUser?.name||'Anonymous';
+  shop.history.unshift({action:`Removed "${name}" from menu`,by,at:Date.now(),color:'neutral'});
+  saveShops(shops);
+  // Re-render card
+  const card = document.getElementById('food-detail-card');
+  if(card) card.innerHTML = renderFoodRows(shop, true);
+  showToast(name+' removed');
+}
+
+function addFoodItem(shopId){
+  if(!isAdminOrOwner(shopId)){ showToast('Only admin or shop owner can add items'); return; }
+  const inp = document.getElementById('food-add-input-'+shopId);
+  if(!inp) return;
+  const val = inp.value.trim();
+  if(!val){ inp.focus(); return; }
+  const shop = shops.find(s=>s.id===shopId);
+  if(!shop) return;
+  if(shop.food.find(f=>f.name.toLowerCase()===val.toLowerCase())){
+    showToast('Item already exists'); inp.focus(); return;
+  }
+  shop.food.push({name:val, available:true});
+  const by = currentUser?.name||'Anonymous';
+  shop.history.unshift({action:`Added "${val}" to menu`,by,at:Date.now(),color:'open'});
+  saveShops(shops);
+  inp.value='';
+  // Re-render
+  const card = document.getElementById('food-detail-card');
+  if(card) card.innerHTML = renderFoodRows(shop, true);
+  showToast(val+' added as available');
+}
+
+// ══════════════════════════════════════
+// SHOP DETAIL
+// ══════════════════════════════════════
+function openDetail(id){
+  const shop = shops.find(s=>s.id===id);
+  if(!shop) return;
+  const status = effectiveStatus(shop);
+  const decay = decayInfo(shop.crowd,shop.crowdAt);
+
+  let statusBadge = '';
+  if(status==='open') statusBadge=`<span class="status-badge status-open">OPEN</span>`;
+  else if(status==='closed') statusBadge=`<span class="status-badge status-closed">CLOSED</span>`;
+  else statusBadge=`<span class="status-badge status-unknown">? Unknown</span>`;
+
+  const foodRows = renderFoodRows(shop, false);
+
+  const crowdSection = shop.crowd ? `
+    <div class="detail-row">
+      <div class="detail-row-left">
+        <div class="icon-box"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="color:var(--text2)"><circle cx="5.5" cy="5" r="2.5" stroke="currentColor" stroke-width="1.3"/><circle cx="11" cy="5" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M1 13c0-2.2 1.8-4 4.5-4s4.5 1.8 4.5 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M11 9c2 .5 3 1.8 3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+        <div><div style="font-size:14px;color:var(--text)">Crowd level</div><div style="font-size:11px;color:var(--text3);margin-top:1px">${relTime(shop.crowdAt)} · by ${shop.crowdBy||'Unknown'}</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+        <span class="crowd-badge ${decay.cls}">${decay.label}</span>
+        <div class="decay-track" style="width:72px;"><div class="decay-fill" style="width:${decay.pct}%;background:${decay.color};"></div></div>
+        ${decay.stale?`<span style="font-size:11px;color:var(--text3)">Likely changed</span>`:''}
+      </div>
+    </div>` : '';
+
+  const callSection = shop.phone ? `
+    <div class="detail-row">
+      <div class="detail-row-left">
+        <div class="icon-box" style="background:var(--brand-light)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 1.5h2.7l1.2 3.5-1.8 1.1a11.2 11.2 0 005 5l1.1-1.8 3.5 1.2V13.5a.6.6 0 01-.6.6A12.8 12.8 0 011.4 2.1a.6.6 0 01.6-.6z" fill="var(--brand)"/></svg></div>
+        <div><div style="font-size:14px;color:var(--text)">${shop.phone}</div><div style="font-size:11px;color:var(--text3);margin-top:1px">Tap to call</div></div>
+      </div>
+      <a href="tel:${shop.phone}" class="btn-call-detail">Call</a>
+    </div>` : `
+    <div class="detail-row">
+      <div class="detail-row-left">
+        <div class="icon-box"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="color:var(--text3)"><path d="M2 1.5h2.7l1.2 3.5-1.8 1.1a11.2 11.2 0 005 5l1.1-1.8 3.5 1.2V13.5a.6.6 0 01-.6.6A12.8 12.8 0 011.4 2.1a.6.6 0 01.6-.6z" fill="currentColor"/></svg></div>
+        <div style="font-size:14px;color:var(--text3)">No contact number</div>
+      </div>
+    </div>`;
+
+  const historyHtml = shop.history.length ? shop.history.slice(0,5).map((h,i)=>`
+    <div class="history-item">
+      <div class="history-dot-wrap">
+        <div class="history-dot" style="background:${h.color==='open'?'var(--open-text)':h.color==='closed'?'var(--closed-text)':'var(--text3)'}"></div>
+        ${i<shop.history.length-1?'<div class="history-line"></div>':''}
+      </div>
+      <div>
+        <div class="history-text">${h.action}</div>
+        <div class="history-time">${h.by||'Unknown'} · ${relTime(h.at)}</div>
+      </div>
+    </div>`).join('') : '<p style="font-size:13px;color:var(--text3);padding:8px 0">No history yet — be the first to update!</p>';
+
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-header">
+      <div>
+        <div class="detail-name">${shop.name}</div>
+        <div class="detail-sub">${shop.location}</div>
+        <div class="detail-meta">
+          ${statusBadge}
+          ${shop.statusOwner?'<span class="owner-badge">Owner verified</span>':''}
+          <span style="font-size:12px;color:var(--text3)">· ${relTime(shop.statusAt)}</span>
+        </div>
+      </div>
+    </div>
+    <div class="detail-update-row">
+      <span style="font-size:12px;color:var(--text3)">Updated by ${shop.statusBy||'Unknown'}</span>
+      <button class="btn-update-cta" onclick="startUpdate('${shop.id}')">Update</button>
+    </div>
+
+    <div>
+      <div class="food-edit-header">
+        <span class="section-label" style="margin-bottom:0">What's available now</span>
+        <button class="btn-edit-food" id="food-edit-toggle" onclick="toggleFoodEditMode('${id}')">${currentUser ? (currentUser.role==='guest' ? 'Update availability' : 'Edit') : 'Sign in to update'}</button>
+      </div>
+      <div class="detail-card" id="food-detail-card">${foodRows}</div>
+    </div>
+
+    <div>
+      <div class="section-label">Shop info</div>
+      <div class="detail-card">
+        <div class="detail-row">
+          <div class="detail-row-left">
+            <div class="icon-box"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="color:var(--text2)"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3.5l2.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+            <span style="font-size:14px;color:var(--text)">Hours</span>
+          </div>
+          <span style="font-size:13px;color:var(--text2)">${shop.hours}</span>
+        </div>
+        ${crowdSection}
+        ${callSection}
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">Recent activity</div>
+      <div class="detail-card" style="padding:4px 14px">${historyHtml}</div>
+    </div>
+  `;
+  showScreen('screen-detail');
+}
+
+// ══════════════════════════════════════
+// UPDATE FLOW
+// ══════════════════════════════════════
+function openUpdatePicker(){
+  if(!currentUser){ showLoginModal(); return; }
+  if(shops.length===0){ showToast('No shops yet — admin needs to add shops first'); return; }
+  document.getElementById('picker-modal-list').innerHTML = shops.map(s=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 4px;border-bottom:1px solid var(--border);cursor:pointer;" onclick="closePickerModal();startUpdate('${s.id}')">
+      <div>
+        <div style="font-size:14px;font-weight:500;color:var(--text)">${s.name}</div>
+        <div style="font-size:12px;color:var(--text3)">${s.type}</div>
+      </div>
+      <span class="status-badge status-${effectiveStatus(s)}">${effectiveStatus(s).toUpperCase()}</span>
+    </div>`).join('');
+  document.getElementById('update-picker-modal').style.display='block';
+}
+function closePickerModal(e){
+  if(!e||e.target.classList.contains('modal-overlay')){
+    document.getElementById('update-picker-modal').style.display='none';
+  }
+}
+
+function startUpdate(shopId){
+  if(!currentUser){ showLoginModal(); return; }
+  const shop = shops.find(s=>s.id===shopId);
+  if(!shop) return;
+  updateState = {shopId, step:1, status:null, food:{}, crowd:null};
+  renderUpdateStep();
+  showScreen('screen-update');
+}
+
+function updateBack(){
+  if(updateState.step<=1){ goHome(); return; }
+  updateState.step--;
+  renderUpdateStep();
+}
+
+function renderUpdateStep(){
+  const {step, shopId} = updateState;
+  const shop = shops.find(s=>s.id===shopId);
+  const prog = step===4?100:(step/3*100);
+  document.getElementById('upd-progress').style.width=prog+'%';
+  document.getElementById('upd-step-label').textContent = step<=3?`Step ${step} of 3 — ${shop.name}`:'Done';
+
+  const el = document.getElementById('update-content');
+
+  if(step===1){
+    const s = updateState.status;
+    el.innerHTML=`
+      <div>
+        <div class="step-title">Is ${shop.name} open?</div>
+        <div class="step-sub" style="margin-bottom:20px;">This helps students decide before heading over</div>
+        <button class="option-btn ${s==='open'?'sel-open':''}" id="opt-open" onclick="selectStatus('open')">
+          <div class="option-left"><div class="option-dot option-dot-open"></div><div><div class="option-title">Open</div><div class="option-desc">Serving customers right now</div></div></div>
+          ${s==='open'?svgCheck():''}
+        </button>
+        <button class="option-btn ${s==='closed'?'sel-closed':''}" id="opt-closed" onclick="selectStatus('closed')">
+          <div class="option-left"><div class="option-dot option-dot-closed"></div><div><div class="option-title">Closed</div><div class="option-desc">Not serving right now</div></div></div>
+          ${s==='closed'?svgCheck('var(--closed-text)'):''}
+        </button>
+      </div>
+      <button class="btn-next" id="btn-s1" onclick="goStep(2)" ${s?'':'disabled'}>Next</button>`;
+  } else if(step===2){
+    if(shop.food.length===0){
+      // No menu items — admin/owner get an add-item shortcut, others see an explanation
+      const canManage = isAdminOrOwner(shop.id);
+      el.innerHTML=`
+        <div>
+          <div class="step-title">What's available?</div>
+          <div style="margin-top:20px;padding:20px 16px;background:var(--surface2);border-radius:var(--radius);border:1px dashed var(--border);text-align:center;">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" style="color:var(--text3);margin-bottom:10px;"><rect x="4" y="4" width="24" height="24" rx="4" stroke="currentColor" stroke-width="1.5"/><path d="M16 10v12M10 16h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <div style="font-size:14px;font-weight:500;color:var(--text);margin-bottom:6px;">No menu items yet</div>
+            <div style="font-size:13px;color:var(--text2);line-height:1.6;">${canManage ? 'Add items so students can see what\'s available.' : 'The shop owner hasn\'t added menu items yet.<br>You can still update the status and crowd level.'}</div>
+          </div>
+          ${canManage ? `<div style="margin-top:14px;">
+            <div class="food-add-row" style="border-radius:var(--radius);border:1px solid var(--border);">
+              <input class="food-add-input" id="upd-add-input-${shop.id}" type="text" placeholder="Add item e.g. Rice + Curry…" maxlength="40"
+                onkeydown="if(event.key==='Enter')updAddFoodItem('${shop.id}')"/>
+              <button class="food-add-btn" onclick="updAddFoodItem('${shop.id}')">Add</button>
+            </div>
+            <div id="upd-food-added" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
+          </div>` : ''}
+        </div>
+        <button class="btn-next" onclick="goStep(3)">Skip to crowd →</button>`;
+    } else {
+      const foodBtns = shop.food.map(f=>{
+        const state = updateState.food[f.name];
+        const cls = state==='on'?'on':state==='off'?'off':'';
+        return `<button class="food-toggle-btn ${cls}" onclick="toggleFoodItem('${f.name}')">${f.name}</button>`;
+      }).join('');
+      el.innerHTML=`
+        <div>
+          <div class="step-title">What's available?</div>
+          <div class="step-sub" style="margin-bottom:20px;">Tap once = available, twice = sold out, third = skip</div>
+          <div class="food-grid">${foodBtns}</div>
+          <div class="food-hint" style="margin-top:12px;">You can skip this step if you're not sure</div>
+        </div>
+        <button class="btn-next" onclick="goStep(3)">Next</button>
+        <button class="btn-skip" onclick="goStep(3)" style="margin-top:8px;">Skip food info</button>`;
+    }
+  } else if(step===3){
+    const c = updateState.crowd;
+    el.innerHTML=`
+      <div>
+        <div class="step-title">How busy is it?</div>
+        <div class="step-sub" style="margin-bottom:20px;">Students want to know if they'll wait long</div>
+        <button class="option-btn ${c==='empty'?'sel-empty':''}" onclick="selectCrowd('empty')">
+          <div class="option-left"><div class="option-dot option-dot-empty"></div><div><div class="option-title">Empty</div><div class="option-desc">Walk in, seat right away</div></div></div>
+          ${c==='empty'?svgCheck():''}
+        </button>
+        <button class="option-btn ${c==='mod'?'sel-mod':''}" onclick="selectCrowd('mod')">
+          <div class="option-left"><div class="option-dot option-dot-mod"></div><div><div class="option-title">Moderate</div><div class="option-desc">Short wait, seats available</div></div></div>
+          ${c==='mod'?svgCheck('var(--warn-text)'):''}
+        </button>
+        <button class="option-btn ${c==='busy'?'sel-busy':''}" onclick="selectCrowd('busy')">
+          <div class="option-left"><div class="option-dot option-dot-busy"></div><div><div class="option-title">Packed</div><div class="option-desc">Long queue, expect a wait</div></div></div>
+          ${c==='busy'?svgCheck('var(--closed-text)'):''}
+        </button>
+      </div>
+      <button class="btn-next" id="btn-s3" onclick="submitUpdate()" ${c?'':'disabled'}>Submit update</button>
+      <button class="btn-skip" onclick="submitUpdate()" style="margin-top:8px;">Skip crowd info</button>`;
+  } else if(step===4){
+    const shop2 = shops.find(s=>s.id===updateState.shopId);
+    const parts = [];
+    if(updateState.status) parts.push(updateState.status==='open'?'Open':'Closed');
+    const foodOn = Object.entries(updateState.food).filter(([,v])=>v==='on').map(([k])=>k);
+    const foodOff = Object.entries(updateState.food).filter(([,v])=>v==='off').map(([k])=>k);
+    if(foodOn.length) parts.push(foodOn.join(', ')+' available');
+    if(foodOff.length) parts.push(foodOff.join(', ')+' sold out');
+    if(updateState.crowd) parts.push({empty:'Quiet',mod:'Moderate',busy:'Packed'}[updateState.crowd]+' crowd');
+
+    el.innerHTML=`<div class="thankyou-center">
+      <div class="check-circle"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" style="color:var(--open-text)"><path d="M5 14l6 6L23 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="thankyou-title">Thanks, ${currentUser?.name||'friend'}!</div>
+      <div class="thankyou-sub">Your update helps fellow students make better dining choices.</div>
+      ${parts.length?`<div style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px 16px;margin-top:16px;font-size:13px;color:var(--text2);line-height:1.7;text-align:left;width:100%;max-width:300px;">${parts.map(p=>`· ${p}`).join('<br>')}</div>`:''}
+      <div class="stats-row">
+        ${(()=>{
+          const lbD = loadLbData();
+          const myName = currentUser?.name;
+          const countKey = 'weekCount';
+          const entries = Object.entries(lbD).map(([n,v])=>({name:n,count:v[countKey]||0})).filter(e=>e.count>0).sort((a,b)=>b.count-a.count);
+          const myRank = myName ? entries.findIndex(e=>e.name===myName)+1 : 0;
+          const myCount = myName && lbD[myName] ? lbD[myName].weekCount||0 : 0;
+          return `<div class="stat-box"><div class="stat-num">${myCount}</div><div class="stat-lbl">Your updates (week)</div></div>
+          <div class="stat-box"><div class="stat-num">${myRank>0?'#'+myRank:'—'}</div><div class="stat-lbl">Your rank</div></div>`;
+        })()}
+      </div>
+      <div class="expire-note">Status expires in 30 minutes</div>
+      <div style="display:flex;gap:10px;width:100%;max-width:300px;">
+        <button class="btn-back-home" style="flex:1;" onclick="goHome()">Back to shops</button>
+        <button class="btn-back-home" style="flex:1;background:transparent;border:1.5px solid var(--brand);color:var(--brand);" onclick="showLeaderboard()">Leaderboard</button>
+      </div>
+    </div>`;
+  }
+}
+
+function updAddFoodItem(shopId){
+  const inp = document.getElementById('upd-add-input-'+shopId);
+  if(!inp) return;
+  const val = inp.value.trim();
+  if(!val){ inp.focus(); return; }
+  const shop = shops.find(s=>s.id===shopId);
+  if(!shop) return;
+  if(shop.food.find(f=>f.name.toLowerCase()===val.toLowerCase())){
+    showToast('Item already exists'); inp.focus(); return;
+  }
+  shop.food.push({name:val, available:true});
+  updateState.food[val]='on';
+  const by = currentUser?.name||'Anonymous';
+  shop.history.unshift({action:`Added "${val}" to menu`,by,at:Date.now(),color:'open'});
+  saveShops(shops);
+  inp.value='';
+  // Re-render step 2 to show the new item
+  renderUpdateStep();
+}
+
+function selectStatus(val){
+  updateState.status=val;
+  renderUpdateStep();
+}
+function selectCrowd(val){
+  updateState.crowd=val;
+  renderUpdateStep();
+}
+function goStep(n){
+  updateState.step=n;
+  renderUpdateStep();
+}
+function toggleFoodItem(name){
+  const cur = updateState.food[name];
+  if(!cur) updateState.food[name]='on';
+  else if(cur==='on') updateState.food[name]='off';
+  else delete updateState.food[name];
+  renderUpdateStep();
+}
+function submitUpdate(){
+  const shop = shops.find(s=>s.id===updateState.shopId);
+  if(!shop) return;
+  const now = Date.now();
+  const by = currentUser?.name||'Anonymous';
+
+  if(updateState.status){
+    shop.status=updateState.status;
+    shop.statusAt=now;
+    shop.statusBy=by;
+    shop.statusOwner=false;
+    const action = updateState.status==='open'?'Marked open':'Marked closed';
+    shop.history.unshift({action,by,at:now,color:updateState.status});
+  }
+  Object.entries(updateState.food).forEach(([name,val])=>{
+    const item = shop.food.find(f=>f.name===name);
+    if(item) item.available=val==='on';
+    const action2 = val==='on'?`${name} available`:`${name} sold out`;
+    if(shop.history[0]?.action===action2) return;
+    if(!updateState.status) shop.history.unshift({action:action2,by,at:now,color:val==='on'?'open':'closed'});
+    else if(shop.history[0]) shop.history[0].action += ` · ${name}${val==='on'?' available':' sold out'}`;
+  });
+  if(updateState.crowd){
+    shop.crowd=updateState.crowd;
+    shop.crowdAt=now;
+    shop.crowdBy=by;
+  }
+  saveShops(shops);
+  // Track contribution
+  if(by!=='Anonymous') addContribution(by);
+  updateState.step=4;
+  renderUpdateStep();
+}
+
+// ══════════════════════════════════════
+// OWNER DASHBOARD
+// ══════════════════════════════════════
+function showOwnerDash(){
+  if(!currentUser||currentUser.role!=='owner'){ showToast('Not an owner account'); return; }
+  renderOwnerDash();
+  showScreen('screen-owner');
+}
+
+function renderOwnerDash(){
+  const shopId = currentUser?.shopId;
+  const shop = shops.find(s=>s.id===shopId);
+  if(!shop){
+    document.getElementById('owner-content').innerHTML=`<div class="admin-empty"><p>Your shop hasn't been set up yet.</p><p style="margin-top:8px;font-size:13px;">Contact the admin to link your account to a shop.</p></div>`;
+    return;
+  }
+  const status = effectiveStatus(shop);
+  const heroCardClass = status==='open'?'is-open':status==='closed'?'is-closed':'';
+  const toggleClass = status==='open'?'on':'off';
+  const foodRows = shop.food.map(f=>{
+    let tag='';
+    if(f.available===true) tag=`<span class="food-tag food-avail" style="cursor:pointer" onclick="ownerCycleFood('${f.name}')">Available</span>`;
+    else if(f.available===false) tag=`<span class="food-tag food-out" style="cursor:pointer" onclick="ownerCycleFood('${f.name}')">Sold out</span>`;
+    else tag=`<span class="food-tag food-unknown" style="cursor:pointer" onclick="ownerCycleFood('${f.name}')">Off menu</span>`;
+    return `<div class="detail-row"><span style="font-size:14px;color:var(--text)">${escHtml(f.name)}</span>${tag}</div>`;
+  }).join('')||`<div class="detail-row" style="color:var(--text3);font-size:13px;">No menu items yet</div>`;
+  const crowd=shop.crowd||'empty';
+  const ce=crowd==='empty'?'sel-e':'',cm=crowd==='mod'?'sel-m':'',cb=crowd==='busy'?'sel-b':'';
+  document.getElementById('owner-content').innerHTML=`
+    <div style="margin-bottom:14px;">
+      <div style="font-size:18px;font-weight:600;color:var(--text)">${escHtml(shop.name)}</div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
+        <span style="background:var(--info-bg);color:var(--info-text);font-size:11px;padding:3px 9px;border-radius:var(--radius-full);font-weight:600;">✓ Verified Owner</span>
+        <span style="font-size:12px;color:var(--text3)">${escHtml(currentUser.name)}</span>
+      </div>
+    </div>
+    <div class="hero-toggle-card ${heroCardClass}" style="margin-bottom:14px;">
+      <div class="hero-row">
+        <div><div class="hero-status-label">Shop status</div><div class="hero-status-val">${status==='open'?'Open':status==='closed'?'Closed':'Unknown'}</div></div>
+        <button class="toggle-switch ${toggleClass}" onclick="ownerToggleStatus()"><div class="toggle-thumb"></div></button>
+      </div>
+      <div class="hero-sub">
+        <div class="online-dot" style="background:${status==='open'?'var(--open-text)':'var(--text3)'}"></div>
+        ${status==='open'?'Visible to all students right now':'Students see this shop as closed'}
+      </div>
+    </div>
+    <div class="section-label">Menu — tap to toggle</div>
+    <div class="detail-card" style="margin-bottom:14px;">${foodRows}</div>
+    <div class="section-label">Crowd level right now</div>
+    <div class="crowd-btns" style="margin-bottom:14px;">
+      <button class="crowd-btn-owner ${ce}" onclick="ownerSetCrowd('empty')">Empty</button>
+      <button class="crowd-btn-owner ${cm}" onclick="ownerSetCrowd('mod')">Moderate</button>
+      <button class="crowd-btn-owner ${cb}" onclick="ownerSetCrowd('busy')">Packed</button>
+    </div>
+    <div class="info-note" style="margin-bottom:14px;">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;margin-top:1px"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 7v5M8 5.5v.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      Students can still submit updates. Your owner updates show with a verified badge.
+    </div>
+    <div class="section-label">Shop details</div>
+    <div class="detail-card">
+      <div class="detail-row"><span style="font-size:13px;color:var(--text2)">Hours</span><span style="font-size:13px;color:var(--text)">${escHtml(shop.hours||'Not set')}</span></div>
+      <div class="detail-row"><span style="font-size:13px;color:var(--text2)">Phone</span><span style="font-size:13px;color:var(--text)">${escHtml(shop.phone||'Not set')}</span></div>
+      <div class="detail-row"><span style="font-size:13px;color:var(--text2)">Location</span><span style="font-size:13px;color:var(--text)">${escHtml(shop.location||'Not set')}</span></div>
+    </div>`;
+}
+function ownerToggleStatus(){
+  const shop=shops.find(s=>s.id===currentUser?.shopId); if(!shop) return;
+  shop.status=effectiveStatus(shop)==='open'?'closed':'open';
+  shop.statusAt=Date.now(); shop.statusBy=currentUser.name; shop.statusOwner=true;
+  shop.history.unshift({action:`Marked ${shop.status} by owner`,by:currentUser.name,at:Date.now(),color:shop.status});
+  saveShops(shops); renderOwnerDash(); showToast('Shop marked as '+shop.status);
+}
+function ownerCycleFood(name){
+  const shop=shops.find(s=>s.id===currentUser?.shopId); if(!shop) return;
+  const item=shop.food.find(f=>f.name===name); if(!item) return;
+  item.available=item.available===null?true:item.available===true?false:null;
+  saveShops(shops); renderOwnerDash();
+}
+function ownerSetCrowd(level){
+  const shop=shops.find(s=>s.id===currentUser?.shopId); if(!shop) return;
+  shop.crowd=level; shop.crowdAt=Date.now(); shop.crowdBy=currentUser.name;
+  saveShops(shops); renderOwnerDash(); showToast('Crowd level updated');
+}
+
+// ══════════════════════════════════════
+// ADMIN PANEL
+// ══════════════════════════════════════
+let adminTab='shops';
+function showAdmin(){
+  if(currentUser?.role!=='admin'){showToast('Admin access only');return;}
+  adminTab='shops';
+  document.querySelectorAll('#admin-tabs .chip').forEach(c=>c.classList.toggle('active',c.dataset.tab==='shops'));
+  renderAdminTab(); showScreen('screen-admin');
+}
+function setAdminTab(tab,btn){
+  adminTab=tab;
+  document.querySelectorAll('#admin-tabs .chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active'); renderAdminTab();
+}
+function renderAdminTab(){ adminTab==='shops'?renderAdminShops():renderAdminOwners(); }
+
+function renderAdminShops(){
+  const el=document.getElementById('admin-content');
+  const list=shops.length?shops.map(s=>`
+    <div class="admin-shop-row">
+      <div class="admin-shop-header">
+        <div>
+          <div class="admin-shop-name">${escHtml(s.name)}</div>
+          <div class="admin-shop-type">${escHtml(s.type)}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:3px;">${s.phone||'No phone'} · ${s.hours||'No hours'}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px;">${s.food.length} menu items · ID: ${s.id}</div>
+        </div>
+        <div class="admin-actions">
+          <button class="btn-admin-edit" onclick="openShopForm('${s.id}')">Edit</button>
+          <button class="btn-admin-del" onclick="deleteShop('${s.id}')">Delete</button>
+        </div>
+      </div>
+    </div>`).join(''):`<div class="admin-empty">No shops yet. Add the first one below.</div>`;
+  el.innerHTML=`<div class="admin-section"><div class="admin-section-title">All shops (${shops.length})</div>${list}
+    <button class="btn-admin-add" onclick="openShopForm(null)">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Add new shop
+    </button></div>`;
+}
+
+function renderAdminOwners(){
+  const el=document.getElementById('admin-content');
+  const accounts=loadAccounts();
+  const list=accounts.length?accounts.map(a=>{
+    const shop=shops.find(s=>s.id===a.shopId);
+    return `<div class="owner-account-row">
+      <div class="owner-acc-avatar" style="background:${avatarColor(a.name)}">${initials(a.name)}</div>
+      <div class="owner-acc-info">
+        <div class="owner-acc-name">${escHtml(a.name)}</div>
+        <div class="owner-acc-detail">@${escHtml(a.username)} · ${shop?escHtml(shop.name):'No shop linked'}</div>
+      </div>
+      <span class="badge-owner">Owner</span>
+      <div class="admin-actions" style="margin-left:4px;">
+        <button class="btn-admin-edit" onclick="openOwnerForm('${a.username}')">Edit</button>
+        <button class="btn-admin-del" onclick="deleteOwnerAccount('${a.username}')">Delete</button>
+      </div>
+    </div>`;}).join(''):`<div class="admin-empty">No owner accounts yet.</div>`;
+  el.innerHTML=`<div class="admin-section"><div class="admin-section-title">Owner accounts (${accounts.length})</div>${list}
+    <button class="btn-admin-add" onclick="openOwnerForm(null)">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Create owner account
+    </button></div>`;
+}
+
+function openShopForm(shopId){
+  const shop=shopId?shops.find(s=>s.id===shopId):null;
+  document.getElementById('shop-form-title').textContent=shop?'Edit shop':'Add shop';
+  document.getElementById('sf-name').value=shop?.name||'';
+  document.getElementById('sf-type').value=shop?.type||'';
+  document.getElementById('sf-location').value=shop?.location||'';
+  document.getElementById('sf-phone').value=shop?.phone||'';
+  document.getElementById('sf-hours').value=shop?.hours||'';
+  document.getElementById('sf-menu').value=shop?.food.map(f=>f.name).join(', ')||'';
+  document.getElementById('sf-edit-id').value=shopId||'';
+  document.getElementById('shop-form-modal').style.display='block';
+  setTimeout(()=>document.getElementById('sf-name').focus(),100);
+}
+function closeShopModal(e){
+  if(!e||e.target.classList.contains('modal-overlay'))
+    document.getElementById('shop-form-modal').style.display='none';
+}
+function saveShopForm(){
+  const name=document.getElementById('sf-name').value.trim();
+  const type=document.getElementById('sf-type').value.trim();
+  if(!name||!type){showToast('Name and type are required');return;}
+  const editId=document.getElementById('sf-edit-id').value;
+  const menuItems=document.getElementById('sf-menu').value.split(',').map(x=>x.trim()).filter(Boolean).map(n=>({name:n,available:null}));
+  if(editId){
+    const shop=shops.find(s=>s.id===editId);
+    if(shop){
+      shop.name=name; shop.type=type;
+      shop.location=document.getElementById('sf-location').value.trim()||type;
+      shop.phone=document.getElementById('sf-phone').value.trim()||null;
+      shop.hours=document.getElementById('sf-hours').value.trim()||'';
+      const newNames=menuItems.map(i=>i.name.toLowerCase());
+      const existingNames=shop.food.map(f=>f.name.toLowerCase());
+      menuItems.forEach(item=>{if(!existingNames.includes(item.name.toLowerCase()))shop.food.push(item);});
+      shop.food=shop.food.filter(f=>newNames.includes(f.name.toLowerCase()));
+    }
+  } else {
+    const id=name.toLowerCase().replace(/[^a-z0-9]/g,'_')+'_'+Date.now().toString(36);
+    shops.push({id,name,type,location:document.getElementById('sf-location').value.trim()||type,phone:document.getElementById('sf-phone').value.trim()||null,hours:document.getElementById('sf-hours').value.trim()||'',food:menuItems,status:'unknown',statusAt:null,statusBy:null,statusOwner:false,crowd:null,crowdAt:null,crowdBy:null,history:[]});
+  }
+  saveShops(shops); closeShopModal(); renderAdminShops(); showToast(editId?'Shop updated':'Shop added');
+}
+function deleteShop(shopId){
+  if(!confirm('Delete this shop? This cannot be undone.')) return;
+  const accList = loadAccounts().map(a=>a.shopId===shopId?{...a,shopId:null}:a);
+  saveAccounts(accList);
+  deleteShopRemote(shopId).then(()=>{ renderAdminShops(); showToast('Shop deleted'); }).catch(()=>showToast('Delete failed'));
+}
+function openOwnerForm(username){
+  const accounts=loadAccounts();
+  const acc=username?accounts.find(a=>a.username===username):null;
+  document.getElementById('owner-form-title').textContent=acc?'Edit owner account':'Create owner account';
+  document.getElementById('of-name').value=acc?.name||'';
+  document.getElementById('of-username').value=acc?.username||'';
+  document.getElementById('of-password').value='';
+  document.getElementById('of-password').placeholder=acc?'Leave blank to keep password':'Min 6 characters';
+  document.getElementById('of-edit-username').value=username||'';
+  document.getElementById('owner-form-error').style.display='none';
+  const sel=document.getElementById('of-shop');
+  sel.innerHTML=`<option value="">— Select shop —</option>`+shops.map(s=>`<option value="${s.id}"${acc?.shopId===s.id?' selected':''}>${escHtml(s.name)}</option>`).join('');
+  document.getElementById('owner-form-modal').style.display='block';
+  setTimeout(()=>document.getElementById('of-name').focus(),100);
+}
+function closeOwnerModal(e){
+  if(!e||e.target.classList.contains('modal-overlay'))
+    document.getElementById('owner-form-modal').style.display='none';
+}
+function saveOwnerForm(){
+  const name=document.getElementById('of-name').value.trim();
+  const username=document.getElementById('of-username').value.trim().toLowerCase().replace(/\s+/g,'_');
+  const password=document.getElementById('of-password').value;
+  const shopId=document.getElementById('of-shop').value;
+  const editUsername=document.getElementById('of-edit-username').value;
+  const errEl=document.getElementById('owner-form-error');
+  errEl.style.display='none';
+  if(!name||!username){errEl.textContent='Name and username are required.';errEl.style.display='block';return;}
+  if(!shopId){errEl.textContent='Select a shop to link.';errEl.style.display='block';return;}
+  if(!editUsername&&password.length<6){errEl.textContent='Password must be at least 6 characters.';errEl.style.display='block';return;}
+  if(username===ADMIN_USER){errEl.textContent='Cannot use reserved username "admin".';errEl.style.display='block';return;}
+  let accounts=loadAccounts();
+  if(editUsername){
+    const idx=accounts.findIndex(a=>a.username===editUsername);
+    if(idx>-1){accounts[idx].name=name;accounts[idx].username=username;accounts[idx].shopId=shopId;if(password)accounts[idx].passwordHash=simpleHash(password);}
+    if(currentUser?.username===editUsername){currentUser.name=name;currentUser.username=username;currentUser.shopId=shopId;saveSession(currentUser);}
+  } else {
+    if(accounts.find(a=>a.username===username)){errEl.textContent='Username already taken.';errEl.style.display='block';return;}
+    accounts.push({name,username,passwordHash:simpleHash(password),role:'owner',shopId});
+  }
+  saveAccounts(accounts); closeOwnerModal(); renderAdminOwners(); showToast(editUsername?'Account updated':'Owner account created');
+}
+function deleteOwnerAccount(username){
+  if(!confirm('Delete this owner account?')) return;
+  deleteAccountRemote(username).then(()=>{ renderAdminOwners(); showToast('Account deleted'); }).catch(()=>showToast('Delete failed'));
+}
+
+// ══════════════════════════════════════
+// LEADERBOARD
+// ══════════════════════════════════════
+const AVATAR_COLORS = ['#E8420A','#1A7A4A','#1A5FA8','#996600','#7B3FA0','#C0392B','#2E7D7B','#8B4513'];
+function avatarColor(name){ let h=0; for(let c of name) h=(h*31+c.charCodeAt(0))&0xFFFFFF; return AVATAR_COLORS[Math.abs(h)%AVATAR_COLORS.length]; }
+function initials(name){ return name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2); }
+
+function loadLbData(){
+  try{ const s=localStorage.getItem('sf_lb'); return s?JSON.parse(s):{}; }catch(e){return {};}
+}
+function saveLbData(d){ try{localStorage.setItem('sf_lb',JSON.stringify(d));}catch(e){} }
+
+// Clear any old seed data on load
+(function(){ try{ const d=localStorage.getItem('sf_lb'); if(d){ const p=JSON.parse(d); if(Object.keys(p).some(k=>['Amal Perera','Dilini Silva','Kasun Bandara'].includes(k))){ localStorage.removeItem('sf_lb'); } } }catch(e){} })();
+
+function addContribution(name){
+  if(!name||name==='Guest'||name==='Anonymous'||name==='Student') return;
+  if(!lbData[name]) lbData[name]={count:0,weekCount:0,monthCount:0,lastAt:0};
+  lbData[name].count++;
+  lbData[name].weekCount++;
+  lbData[name].monthCount++;
+  lbData[name].lastAt=Date.now();
+  saveLbData(lbData);
+}
+
+let lbPeriod = 'week';
+function setLbPeriod(period, btn){
+  lbPeriod = period;
+  document.querySelectorAll('.lb-period-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderLeaderboard();
+}
+
+function showLeaderboard(){
+  renderLeaderboard();
+  showScreen('screen-lb');
+}
+
+function renderLeaderboard(){
+  const d = loadLbData();
+  const countKey = lbPeriod==='week'?'weekCount':lbPeriod==='month'?'monthCount':'count';
+  const myName = currentUser?.name;
+
+  // Build sorted list
+  let entries = Object.entries(d)
+    .map(([name,v])=>({name, count:v[countKey]||0, lastAt:v.lastAt||0}))
+    .filter(e=>e.count>0)
+    .sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name));
+
+  const myRank = myName ? entries.findIndex(e=>e.name===myName)+1 : 0;
+  const myEntry = myName ? entries.find(e=>e.name===myName) : null;
+
+  // Update topbar subtitle
+  const sub = document.querySelector('#screen-lb .brand-sub');
+  if(sub) sub.textContent = lbPeriod==='week'?'Top contributors this week':lbPeriod==='month'?'Top contributors this month':'All-time top contributors';
+
+  // Me banner
+  const banner = document.getElementById('lb-me-banner');
+  if(myEntry && myRank>0 && myName!=='Guest'){
+    banner.innerHTML=`<div class="lb-me-banner">
+      <div>
+        <div class="lb-me-banner-left">Your ranking</div>
+        <div style="font-size:12px;color:var(--brand);opacity:0.7;">${myEntry.count} update${myEntry.count!==1?'s':''}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:11px;color:var(--brand);opacity:0.7;">Rank</div>
+        <div class="lb-me-banner-rank">#${myRank}</div>
+      </div>
+    </div>`;
+  } else {
+    banner.innerHTML = myName&&myName!=='Guest'?`<div style="padding:6px 18px;font-size:12px;color:var(--text3);">You haven't submitted any updates yet — be the first!</div>`:'';
+  }
+
+  // Podium (top 3)
+  const podium = document.getElementById('lb-podium');
+  const top3 = entries.slice(0,3);
+  const podiumOrder = top3.length>=2 ? [top3[1],top3[0],top3[2]].filter(Boolean) : top3;
+  const podiumRanks = top3.length>=2 ? [2,1,3] : [1,2,3];
+
+  if(top3.length===0){
+    podium.innerHTML=`<div style="padding:20px;text-align:center;color:var(--text3);font-size:14px;">No updates yet this period</div>`;
+  } else {
+    podium.innerHTML = podiumOrder.map((e,i)=>{
+      const rank = podiumRanks[i];
+      const sz = rank===1?48:rank===2?40:36;
+      const crown = rank===1?`<div class="lb-crown">👑</div>`:'';
+      const isMe = e.name===myName;
+      return `<div class="lb-podium-item lb-rank-${rank}">
+        ${crown}
+        <div class="lb-avatar" style="width:${sz}px;height:${sz}px;font-size:${sz*0.33}px;background:${avatarColor(e.name)};${isMe?'box-shadow:0 0 0 3px var(--brand)':''}">${initials(e.name)}</div>
+        <div class="lb-podium-name">${isMe?'You':e.name.split(' ')[0]}</div>
+        <div class="lb-podium-count">${e.count} updates</div>
+        <div class="lb-podium-bar"><span style="font-size:16px;font-weight:700;color:${rank===1?'#7A5C00':rank===2?'#555':'#6B3A1F'};margin-bottom:8px;">#${rank}</span></div>
+      </div>`;
+    }).join('');
+  }
+
+  // Full ranked list (starting from 4)
+  const listEl = document.getElementById('lb-list');
+  const rest = entries.slice(3);
+  if(rest.length===0){
+    listEl.innerHTML = entries.length>0?'':`<div style="padding:20px 18px;text-align:center;color:var(--text3);font-size:14px;">Submit updates to appear on the leaderboard!</div>`;
+    return;
+  }
+  listEl.innerHTML = rest.map((e,i)=>{
+    const rank = i+4;
+    const isMe = e.name===myName;
+    const medal = rank<=10?`<span style="font-size:13px;">🏅</span>`:'';
+    return `<div class="lb-row ${isMe?'is-me':''}">
+      <div class="lb-rank-num">${rank}</div>
+      <div class="lb-avatar" style="width:34px;height:34px;font-size:13px;background:${avatarColor(e.name)};flex-shrink:0;">${initials(e.name)}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="lb-row-name">${isMe?'You ('+e.name+')':e.name}</div>
+        <div class="lb-row-sub">${relTime(entries.find(x=>x.name===e.name)?.lastAt||0)} last update</div>
+      </div>
+      ${medal}
+      <div style="text-align:right;">
+        <div class="lb-row-count">${e.count}</div>
+        <div class="lb-row-unit">updates</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════
+// ABOUT
+// ══════════════════════════════════════
+function showAbout(){
+  document.getElementById('about-modal').style.display='block';
+}
+function closeAbout(e){
+  if(!e||e.target.classList.contains('modal-overlay')){
+    document.getElementById('about-modal').style.display='none';
+  }
+}
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// ══════════════════════════════════════
+// INIT — fetch from Supabase, fallback to localStorage
+// ══════════════════════════════════════
+async function boot(){
+  document.getElementById('shop-list').innerHTML=`<div style="padding:40px 24px;text-align:center;color:var(--text3);"><div style="width:28px;height:28px;border:2.5px solid var(--border);border-top-color:var(--brand);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 12px;"></div>Loading shops…</div>`;
+
+  try {
+    const dbShops = await sbGet('shops','select=*&order=name');
+    sbOnline = true;
+
+    if(dbShops.length > 0){
+      shops = dbShops.map(shopFromDb);
+    } else {
+      // DB is empty — seed it with the 28 real shops
+      shops = JSON.parse(JSON.stringify(DEFAULT_SHOPS));
+      sbUpsert('shops', shops.map(shopToDb)); // fire and forget
+    }
+    // Migrate: give any shop with no food items the 5 default items
+    const DEFAULT_FOOD = [{name:'Rice & Curry',available:null},{name:'Fried Rice',available:null},{name:'Koththu',available:null},{name:'Noodles',available:null},{name:'Short Eats',available:null}];
+    const shopsNeedingFood = shops.filter(s=>!s.food||s.food.length===0);
+    if(shopsNeedingFood.length>0){
+      shopsNeedingFood.forEach(s=>{ s.food=JSON.parse(JSON.stringify(DEFAULT_FOOD)); });
+      sbUpsert('shops', shopsNeedingFood.map(shopToDb));
+    }
+
+    // Persist to localStorage as offline cache
+    try{ localStorage.setItem('sf_shops', JSON.stringify(shops)); }catch(e){}
+
+    try {
+      const dbAccs = await sbGet('accounts','select=*');
+      accounts = dbAccs.map(accFromDb);
+      try{ localStorage.setItem('sf_accounts', JSON.stringify(accounts)); }catch(e){}
+    } catch(e){ accounts = lsLoad('sf_accounts',[]); }
+
+    try {
+      const dbLb = await sbGet('contributions','select=*');
+      lbData = {};
+      dbLb.forEach(r=>{ const e=lbFromDb(r); lbData[e.name]={count:e.count,weekCount:e.weekCount,monthCount:e.monthCount,lastAt:e.lastAt}; });
+      try{ localStorage.setItem('sf_lb', JSON.stringify(lbData)); }catch(e){}
+    } catch(e){ lbData = lsLoad('sf_lb',{}); }
+
+  } catch(err){
+    sbOnline = false;
+    console.warn('Supabase unreachable, using local cache:', err.message);
+
+    // Fall back to localStorage cache
+    const cached = lsLoad('sf_shops', null);
+    shops = cached && cached.length > 0 ? cached : JSON.parse(JSON.stringify(DEFAULT_SHOPS));
+    accounts = lsLoad('sf_accounts', []);
+    lbData = lsLoad('sf_lb', {});
+
+    // Show offline banner
+    const banner = document.createElement('div');
+    banner.style.cssText='background:var(--warn-bg);color:var(--warn-text);font-size:12px;text-align:center;padding:7px 16px;border-bottom:1px solid var(--warn-border);';
+    banner.textContent='Offline mode — showing cached data. Updates will not sync.';
+    document.getElementById('screen-list').querySelector('.topbar').after(banner);
+  }
+
+  currentUser = loadSession();
+  if(currentUser && !currentUser.role){ currentUser.role = currentUser.isOwner?'owner':'guest'; saveSession(currentUser); }
+  if(currentUser) applyUserUI();
+  renderList();
+}
+
+function lsLoad(key, fallback){
+  try{ const v=localStorage.getItem(key); return v?JSON.parse(v):fallback; }catch(e){ return fallback; }
+}
+
+// Spin animation
+const spinStyle = document.createElement('style');
+spinStyle.textContent = '@keyframes spin{to{transform:rotate(360deg)}}';
+document.head.appendChild(spinStyle);
+
+boot();
+
+// Auto-refresh: re-fetch from Supabase every 60s when on the list screen
+setInterval(async ()=>{
+  if(!document.getElementById('screen-list').classList.contains('active')) return;
+  if(!sbOnline) return;
+  try {
+    const dbShops = await sbGet('shops','select=*&order=name');
+    shops = dbShops.map(shopFromDb);
+    try{ localStorage.setItem('sf_shops', JSON.stringify(shops)); }catch(e){}
+    renderList();
+  } catch(e){}
+}, 60000);
+</script>
+</body>
+</html>
